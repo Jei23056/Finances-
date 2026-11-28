@@ -1503,7 +1503,7 @@ body::after {
 .pq-card .x { font-size:12px; color:var(--muted2); margin-top:8px; line-height:1.55; }
 .pq-card .x i { font-style:normal; color:var(--text); }
 
-/* ═══ Temporadas: nieve en diciembre, fuegos en Año Nuevo, globos en tu cumpleaños ═══ */
+/* ═══ Temporadas: nieve en diciembre y fuegos en Año Nuevo ═══ */
 html.tema-nieve body::after, html.tema-nieve #app-shell::before { display:none; }
 #jb-nieve { position:fixed; inset:0; z-index:1; pointer-events:none; overflow:hidden; }
 #jb-nieve i { position:absolute; left:0; right:0; background-repeat:repeat; will-change:transform; }
@@ -1511,7 +1511,6 @@ html.tema-nieve body::after, html.tema-nieve #app-shell::before { display:none; 
 #jb-nieve i.b { top:-180px; height:calc(100% + 180px); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Ccircle cx='62.9' cy='150.6' r='1.19' fill='white' fill-opacity='0.45'/%3E%3Ccircle cx='62.6' cy='75.2' r='1.16' fill='white' fill-opacity='0.69'/%3E%3Ccircle cx='80.2' cy='41.5' r='0.79' fill='white' fill-opacity='0.47'/%3E%3Ccircle cx='60.2' cy='108.8' r='1.60' fill='white' fill-opacity='0.50'/%3E%3Ccircle cx='80.7' cy='32.2' r='1.36' fill='white' fill-opacity='0.50'/%3E%3Ccircle cx='141.5' cy='101.0' r='1.07' fill='white' fill-opacity='0.42'/%3E%3Ccircle cx='54.6' cy='92.1' r='1.31' fill='white' fill-opacity='0.43'/%3E%3Ccircle cx='140.3' cy='92.8' r='1.07' fill='white' fill-opacity='0.61'/%3E%3Ccircle cx='105.3' cy='115.4' r='1.38' fill='white' fill-opacity='0.49'/%3E%3Ccircle cx='138.7' cy='19.7' r='1.26' fill='white' fill-opacity='0.68'/%3E%3Ccircle cx='26.5' cy='28.4' r='1.03' fill='white' fill-opacity='0.47'/%3E%3Ccircle cx='72.0' cy='75.0' r='0.76' fill='white' fill-opacity='0.58'/%3E%3Ccircle cx='166.5' cy='118.0' r='1.12' fill='white' fill-opacity='0.46'/%3E%3Ccircle cx='124.8' cy='171.8' r='1.49' fill='white' fill-opacity='0.61'/%3E%3Ccircle cx='38.5' cy='51.2' r='1.57' fill='white' fill-opacity='0.69'/%3E%3Ccircle cx='164.8' cy='162.5' r='0.72' fill='white' fill-opacity='0.40'/%3E%3Ccircle cx='163.3' cy='171.1' r='0.84' fill='white' fill-opacity='0.65'/%3E%3Ccircle cx='135.5' cy='56.3' r='1.35' fill='white' fill-opacity='0.35'/%3E%3C/svg%3E"); animation:jb-nieve-b 11s linear infinite; }
 @keyframes jb-nieve-a { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,260px,0); } }
 @keyframes jb-nieve-b { from { transform:translate3d(0,0,0); } to { transform:translate3d(0,180px,0); } }
-@keyframes jb-globo { from { transform:translate3d(0,0,0) rotate(-4deg); } 50% { transform:translate3d(14px,-60vh,0) rotate(4deg); } to { transform:translate3d(-8px,-125vh,0) rotate(-3deg); } }
 @media (prefers-reduced-motion: reduce) { #jb-nieve i { animation:none; } }
 /* ═══ Papelera ═══ */
 .pap-link { display:block; margin:10px auto 0; background:none; border:none; color:var(--muted2); font:500 12.5px 'DM Sans',sans-serif; cursor:pointer; padding:6px 10px; border-radius:999px; }
@@ -7647,7 +7646,6 @@ auth.onAuthStateChanged(async user => {
     try { _boot = await db.collection('users').doc(currentUser.uid).get(); } catch(e){ _boot = null; }
     const _b = (_boot && _boot.exists) ? (_boot.data() || {}) : null;
     if(_b && typeof _b[META_AHORRO_KEY] === 'number') _metaAhorro = _b[META_AHORRO_KEY];   // tu meta de ahorro (%)
-    if(_b && typeof _b[CUMPLE_KEY] === 'string') _cumple = _b[CUMPLE_KEY] || null;          // tu cumpleaños ("MM-DD")
     if(_b) _papelera = _papeleraLimpia(_b[PAPELERA_KEY]);                                     // movimientos borrados (30 días)
     try { setTimeout(_temporadaCelebrar, 1400); } catch(e){}
     try { _ugArranque(_b); } catch(e){}   // aviso de "último cambio" (aparato y hora)
@@ -8757,7 +8755,6 @@ function generateAlerts(){
   const out = [];
   try { const u = _ugAviso(); if(u) out.push(u); } catch(e){}   // último cambio guardado (aparato y hora)
   try {   // temporadas
-    if(_esCumple()){ const nom = (currentUser && currentUser.displayName || '').split(' ')[0]; out.push({ id:`cumple-${CURRENT_YEAR}`, c:'var(--gold)', t:`🎂 ¡Feliz cumpleaños${nom ? ', ' + nom : ''}!`, d:'Que tengas un gran día. Hoy la app lo celebra contigo. 🎈' }); }
     if(mi === 11 && dia === 31) out.push({ id:`fin-${CURRENT_YEAR}`, c:'var(--gold)', t:`🎆 Último día de ${CURRENT_YEAR}`, d:`Mañana empieza ${CURRENT_YEAR + 1}. Mira cómo te fue en 📊 Año → Tu ${CURRENT_YEAR} en resumen.` });
     if(mi === 0 && dia === 1) out.push({ id:`ano-${CURRENT_YEAR}`, c:'var(--gold)', t:`🎆 ¡Feliz ${CURRENT_YEAR}!`, d:`Empieza un año nuevo. Tu ${CURRENT_YEAR - 1} quedó guardado en el historial.` });
   } catch(e){}
@@ -9602,11 +9599,6 @@ function renderSalud(){
         <div style="font:700 24px var(--num,'Manrope'),sans-serif;margin-top:2px">${_metaAhorro}% <span style="font:400 13px 'DM Sans',sans-serif;color:var(--muted2)">de lo que gano cada mes</span></div></div>
       <button class="ec-pdf" style="margin-top:0" type="button" onclick="editMetaAhorro()">✏️ Cambiar meta</button>
     </div>
-    <div class="gr-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-      <div><div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Mi cumpleaños</div>
-        <div style="font:700 20px var(--num,'Manrope'),sans-serif;margin-top:2px">🎂 ${_cumpleTxt() || 'Sin poner'} <span style="font:400 13px 'DM Sans',sans-serif;color:var(--muted2)">${_cumple ? 'ese día la app lo celebra contigo' : 'ponlo y la app lo celebra contigo'}</span></div></div>
-      <button class="ec-pdf" style="margin-top:0" type="button" onclick="editCumple()">✏️ ${_cumple ? 'Cambiar' : 'Poner fecha'}</button>
-    </div>
     <div class="gr-card"><h3>Tus 5 indicadores</h3><div class="sub">Toca uno para ver qué significa y cómo mejorarlo</div>
       ${S.ind.map(x=>`<button class="sa-ind" type="button" onclick="this.classList.toggle('open')">
         <span class="dot" style="background:${x.c};color:${x.c}"></span>
@@ -10261,36 +10253,12 @@ function _pqHTML(r){
 
 // ═════════════════════════════════════════════════════════════════════════
 // TEMPORADAS (nov 2026) — en diciembre cae nieve en el fondo (en vez de nubes);
-// el 31 de diciembre y el 1 de enero, fuegos artificiales al abrir la app; y en
-// tu cumpleaños, globos y un mensaje. Tu cumpleaños se guarda como tu meta de
-// ahorro: un solo dato (`cumple_v1`, "MM-DD") que pones desde Salud.
+// el 31 de diciembre y el 1 de enero, fuegos artificiales al abrir la app.
+// Solo usa la fecha del aparato; no guarda nada.
 // ═════════════════════════════════════════════════════════════════════════
-const CUMPLE_KEY = 'cumple_v1';
-let _cumple = null, _temporadaHecha = false;
+let _temporadaHecha = false;
 const _sinMovimiento = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-function _esCumple(){ if(!_cumple) return false; const h = new Date(); return _cumple === `${String(h.getMonth()+1).padStart(2,'0')}-${String(h.getDate()).padStart(2,'0')}`; }
 function _esAnoNuevo(){ const h = new Date(); return (h.getMonth() === 11 && h.getDate() === 31) || (h.getMonth() === 0 && h.getDate() === 1); }
-function _cumpleTxt(){ if(!_cumple) return null; const [m, d] = _cumple.split('-').map(Number); return `${d} de ${MONTHS[m-1].toLowerCase()}`; }
-function editCumple(){
-  if(typeof viewerActive !== 'undefined' && viewerActive) return;
-  const actual = _cumple ? `${Number(_cumple.split('-')[1])}/${Number(_cumple.split('-')[0])}` : '';
-  const v = prompt('¿Cuándo es tu cumpleaños? Escribe el día y el mes, por ejemplo 14/3.\nDéjalo vacío para quitarlo.', actual);
-  if(v === null) return;
-  let nuevo = '';
-  if(String(v).trim()){
-    const m = String(v).trim().match(/^(\d{1,2})\s*[\/\-. ]\s*(\d{1,2})$/);
-    const dd = m ? Number(m[1]) : 0, mm = m ? Number(m[2]) : 0, t = new Date(2024, mm - 1, dd);
-    if(!m || mm < 1 || mm > 12 || t.getMonth() !== mm - 1 || t.getDate() !== dd){ alert('Escribe el día y el mes, por ejemplo 14/3.'); return; }
-    nuevo = `${String(mm).padStart(2,'0')}-${String(dd).padStart(2,'0')}`;
-  }
-  if(!currentUser){ alert('Inicia sesión primero.'); return; }
-  const anterior = _cumple; _cumple = nuevo || null;
-  db.collection('users').doc(currentUser.uid).set({ [CUMPLE_KEY]: nuevo }, { merge: true })
-    .then(()=>{ const ind = document.getElementById('save-indicator'); if(ind){ ind.classList.add('show'); setTimeout(()=>ind.classList.remove('show'), 1500); } })
-    .catch(e=>{ console.error('No se pudo guardar el cumpleaños', e); _cumple = anterior; alert('No se pudo guardar. Revisa tu internet e intenta de nuevo.'); try { renderSalud(); renderAlerts(); } catch(err){} });
-  try { renderSalud(); renderAlerts(); } catch(e){}
-  if(_esCumple()) _globos(16);
-}
 function _fuegosArtificiales(ms){
   if(_sinMovimiento() || document.getElementById('jb-fuegos')) return;
   const c = document.createElement('canvas'); c.id = 'jb-fuegos';
@@ -10311,20 +10279,10 @@ function _fuegosArtificiales(ms){
     if(t - t0 < ms || parts.length) requestAnimationFrame(paso); else c.remove(); };
   requestAnimationFrame(paso);
 }
-function _globos(n){
-  if(_sinMovimiento() || document.getElementById('jb-globos')) return;
-  const cont = document.createElement('div'); cont.id = 'jb-globos';
-  cont.style.cssText = 'position:fixed;inset:0;z-index:9400;pointer-events:none;overflow:hidden';
-  const tonos = [0, 35, 120, 200, 260, 310];
-  for(let i = 0; i < n; i++){ const g = document.createElement('span'); g.textContent = '🎈';
-    g.style.cssText = `position:absolute;bottom:-90px;left:${4 + Math.random() * 88}%;font-size:${34 + Math.random() * 26}px;filter:hue-rotate(${tonos[i % tonos.length]}deg);animation:jb-globo ${6.5 + Math.random() * 3}s ease-in ${Math.random() * 1.8}s forwards`;
-    cont.appendChild(g); }
-  document.body.appendChild(cont); setTimeout(()=>cont.remove(), 12500);
-}
 // Se llama una vez al abrir la app, cuando ya se leyeron tus datos
 function _temporadaCelebrar(){
   if(_temporadaHecha) return; _temporadaHecha = true;
-  try { if(_esAnoNuevo()) _fuegosArtificiales(7000); if(_esCumple()) _globos(16); renderAlerts(); } catch(e){}
+  try { if(_esAnoNuevo()) _fuegosArtificiales(7000); renderAlerts(); } catch(e){}
 }
 // Nieve en diciembre (se decide con la fecha del aparato; no necesita tus datos)
 (function(){ try { if(new Date().getMonth() !== 11) return;
