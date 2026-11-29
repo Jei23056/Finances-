@@ -1581,6 +1581,23 @@ html { touch-action: pan-x pan-y; }
 .tb-ind b { color:var(--text); font-weight:600; text-align:right; font-variant-numeric:tabular-nums; }
 .tb-ind .tb-bar { grid-column:1 / -1; margin:0 0 6px; height:4px; }
 @media (prefers-reduced-motion: reduce){ .tb-in { transition:none; } }
+/* ═══ Fondo a elegir y nubes quietas (menú JB · se recuerda en cada aparato) ═══ */
+html.nubes-quietas body::after, html.nubes-quietas #app-shell::before { animation:none !important; }
+html[data-fondo="liso"] body::after, html[data-fondo="liso"] #app-shell::before,
+html[data-fondo="grafito"] body::after, html[data-fondo="grafito"] #app-shell::before,
+html[data-fondo="estrellas"] body::after { display:none !important; }
+html[data-fondo="estrellas"] #app-shell::before { inset:0 !important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Ccircle cx='301.8' cy='126.7' r='0.7' fill='white' fill-opacity='0.28'/%3E%3Ccircle cx='171.3' cy='117.7' r='1.5' fill='white' fill-opacity='0.29'/%3E%3Ccircle cx='69.8' cy='29.2' r='1.0' fill='white' fill-opacity='0.52'/%3E%3Ccircle cx='30.3' cy='136.1' r='0.6' fill='white' fill-opacity='0.79'/%3E%3Ccircle cx='301.8' cy='201.4' r='0.5' fill='white' fill-opacity='0.63'/%3E%3Ccircle cx='184.4' cy='127.2' r='0.5' fill='white' fill-opacity='0.88'/%3E%3Ccircle cx='178.0' cy='43.7' r='0.5' fill='white' fill-opacity='0.52'/%3E%3Ccircle cx='39.2' cy='99.5' r='1.0' fill='white' fill-opacity='0.78'/%3E%3Ccircle cx='34.2' cy='182.6' r='0.6' fill='white' fill-opacity='0.37'/%3E%3Ccircle cx='175.1' cy='21.4' r='0.5' fill='white' fill-opacity='0.29'/%3E%3Ccircle cx='158.9' cy='170.0' r='0.6' fill='white' fill-opacity='0.76'/%3E%3Ccircle cx='187.1' cy='145.2' r='0.8' fill='white' fill-opacity='0.44'/%3E%3Ccircle cx='59.1' cy='248.1' r='1.5' fill='white' fill-opacity='0.30'/%3E%3Ccircle cx='168.0' cy='278.8' r='0.7' fill='white' fill-opacity='0.72'/%3E%3Ccircle cx='194.5' cy='24.9' r='0.7' fill='white' fill-opacity='0.58'/%3E%3Ccircle cx='241.5' cy='49.7' r='0.6' fill='white' fill-opacity='0.57'/%3E%3Ccircle cx='306.5' cy='26.1' r='0.5' fill='white' fill-opacity='0.61'/%3E%3Ccircle cx='278.3' cy='101.3' r='1.5' fill='white' fill-opacity='0.70'/%3E%3Ccircle cx='158.9' cy='253.8' r='1.0' fill='white' fill-opacity='0.29'/%3E%3Ccircle cx='301.0' cy='151.8' r='0.5' fill='white' fill-opacity='0.68'/%3E%3Ccircle cx='233.3' cy='99.6' r='0.5' fill='white' fill-opacity='0.63'/%3E%3Ccircle cx='261.6' cy='92.0' r='1.2' fill='white' fill-opacity='0.50'/%3E%3Ccircle cx='111.7' cy='299.1' r='1.2' fill='white' fill-opacity='0.48'/%3E%3Ccircle cx='39.0' cy='20.6' r='1.0' fill='white' fill-opacity='0.75'/%3E%3Ccircle cx='235.5' cy='127.7' r='0.6' fill='white' fill-opacity='0.85'/%3E%3Ccircle cx='27.3' cy='143.9' r='0.8' fill='white' fill-opacity='0.61'/%3E%3Ccircle cx='261.1' cy='275.3' r='0.6' fill='white' fill-opacity='0.43'/%3E%3Ccircle cx='313.9' cy='217.8' r='0.8' fill='white' fill-opacity='0.50'/%3E%3Ccircle cx='49.4' cy='57.4' r='0.6' fill='white' fill-opacity='0.40'/%3E%3Ccircle cx='5.4' cy='264.9' r='0.6' fill='white' fill-opacity='0.37'/%3E%3Ccircle cx='3.0' cy='134.3' r='0.7' fill='white' fill-opacity='0.49'/%3E%3Ccircle cx='102.7' cy='41.7' r='1.0' fill='white' fill-opacity='0.81'/%3E%3Ccircle cx='209.0' cy='235.8' r='1.0' fill='white' fill-opacity='0.55'/%3E%3Ccircle cx='248.2' cy='278.0' r='1.5' fill='white' fill-opacity='0.77'/%3E%3Ccircle cx='127.7' cy='126.5' r='0.8' fill='white' fill-opacity='0.56'/%3E%3Ccircle cx='21.5' cy='23.1' r='0.8' fill='white' fill-opacity='0.39'/%3E%3Ccircle cx='36.4' cy='191.9' r='0.6' fill='white' fill-opacity='0.32'/%3E%3Ccircle cx='49.8' cy='34.1' r='1.0' fill='white' fill-opacity='0.49'/%3E%3Ccircle cx='23.8' cy='67.4' r='0.5' fill='white' fill-opacity='0.49'/%3E%3Ccircle cx='81.8' cy='111.8' r='1.2' fill='white' fill-opacity='0.49'/%3E%3Ccircle cx='38.1' cy='156.2' r='0.5' fill='white' fill-opacity='0.89'/%3E%3Ccircle cx='154.9' cy='29.0' r='0.8' fill='white' fill-opacity='0.32'/%3E%3Ccircle cx='236.1' cy='153.2' r='0.7' fill='white' fill-opacity='0.70'/%3E%3Ccircle cx='9.3' cy='302.5' r='1.0' fill='white' fill-opacity='0.59'/%3E%3Ccircle cx='220.2' cy='291.2' r='0.6' fill='white' fill-opacity='0.74'/%3E%3Ccircle cx='311.5' cy='275.0' r='0.7' fill='white' fill-opacity='0.70'/%3E%3C/svg%3E") !important; background-repeat:repeat !important; background-size:320px 320px !important; opacity:.9 !important; animation:none !important; transform:none !important; }
+html[data-fondo="grafito"] { --bg:#0c0c0e; }
+html[data-fondo="grafito"] body { background:radial-gradient(1000px 560px at 50% -14%, rgba(201,204,211,0.10), transparent 66%), var(--bg); background-attachment:fixed; }
+html[data-fondo="grafito"] #topbar { background:rgba(12,12,14,0.88); }
+.um-sub { display:flex; flex-direction:column; gap:2px; margin:0 0 4px 12px; padding-left:8px; border-left:1px solid var(--border2); }
+.um-sub[hidden] { display:none; }
+.um-sub button { text-align:left; background:none; border:none; color:var(--muted2); font:500 13px 'DM Sans',sans-serif; padding:8px 10px; border-radius:10px; cursor:pointer; }
+.um-sub button:hover { background:var(--surf); color:var(--text); }
+.um-sub button.on { color:var(--text); }
+
+/* ═══ Tablero: usa casi todo el ancho de la pantalla ═══ */
+body.en-tablero .shell, body.en-tablero #topbar .tb-in { max-width:min(1760px, 100%); }
 </style>
 </head>
 <body>
@@ -1670,6 +1687,9 @@ html { touch-action: pan-x pan-y; }
       <div class="um-name"><span id="user-name"></span></div>
       <button class="btn-signout" id="bio-btn" onclick="toggleBioLock()" style="display:none"></button>
       <button class="btn-signout" id="sonido-btn" onclick="toggleSonido()" title="Sonido al anotar" aria-label="Sonido al anotar">🔊</button>
+      <button class="btn-signout" id="fondo-btn" onclick="menuFondo()">🎨 Fondo</button>
+      <div class="um-sub" id="fondo-opciones" hidden></div>
+      <button class="btn-signout" id="nubes-btn" onclick="toggleNubes()">☁️ Mover las nubes</button>
       <button class="btn-signout um-salir" onclick="signOut()">🚪 Cerrar sesión</button>
     </div>
   </div>
@@ -10849,7 +10869,14 @@ function _enInicio(){
   const act = tabs.find(t=>t.classList.contains('active'));
   return !act || tabs.indexOf(act) < 12;
 }
-function _syncInicio(){ document.body.classList.toggle('fuera-inicio', !_enInicio()); }
+function _syncInicio(){
+  document.body.classList.toggle('fuera-inicio', !_enInicio());
+  const act = document.querySelector('#month-tabs .mtab.active'), tab = !!(act && act.id === 'mtab-tablero');
+  const antes = document.body.classList.contains('en-tablero');
+  document.body.classList.toggle('en-tablero', tab);
+  // Al ensancharse, se vuelve a dibujar para que la gráfica use el ancho nuevo
+  if(tab && !antes && typeof renderTablero === 'function'){ try { renderTablero(); } catch(e){} }
+}
 (function(){
   const tabs = document.getElementById('month-tabs');
   if(tabs && window.MutationObserver) new MutationObserver(_syncInicio).observe(tabs, { subtree:true, attributes:true, attributeFilter:['class'], childList:true });
@@ -11013,6 +11040,29 @@ _sonidoBoton();
   ['gesturestart','gesturechange','gestureend'].forEach(t=> document.addEventListener(t, e=>e.preventDefault(), { passive:false }));
   document.addEventListener('touchmove', e=>{ if(e.scale && e.scale !== 1) e.preventDefault(); }, { passive:false });
 } catch(e){} })();
+
+// ═════════════════════════════════════════════════════════════════════════
+// FONDO A ELEGIR Y NUBES QUIETAS (nov 2026) — desde el menú JB. Se recuerda en
+// cada aparato (por ejemplo, nubes quietas en la MacBook para que no se caliente
+// y moviéndose en el iPhone). No guarda nada en Firebase.
+// ═════════════════════════════════════════════════════════════════════════
+const LS_FONDO = 'jb_fondo', LS_NUBES = 'jb_nubes_mov';
+const FONDOS = [['nubes','Azul marino con nubes'], ['liso','Azul marino liso'], ['estrellas','Noche estrellada'], ['grafito','Grafito']];
+function _fondoActual(){ try { const f = localStorage.getItem(LS_FONDO); return FONDOS.some(x=>x[0] === f) ? f : 'nubes'; } catch(e){ return 'nubes'; } }
+function _nubesMueven(){ try { return localStorage.getItem(LS_NUBES) !== 'off'; } catch(e){ return true; } }
+function _fondoAplicar(){
+  const f = _fondoActual(), de = document.documentElement;
+  if(f === 'nubes') de.removeAttribute('data-fondo'); else de.setAttribute('data-fondo', f);
+  de.classList.toggle('nubes-quietas', !_nubesMueven());
+  const fb = document.getElementById('fondo-btn'); if(fb) fb.textContent = `🎨 Fondo: ${FONDOS.find(x=>x[0] === f)[1]} ${document.getElementById('fondo-opciones')?.hidden === false ? '▴' : '▾'}`;
+  const nb = document.getElementById('nubes-btn'); if(nb){ nb.style.display = f === 'nubes' ? '' : 'none'; nb.textContent = _nubesMueven() ? '☁️ Mover las nubes: prendido' : '☁️ Mover las nubes: apagado'; }
+  const op = document.getElementById('fondo-opciones');
+  if(op) op.innerHTML = FONDOS.map(([k,l])=>`<button type="button" class="${k === f ? 'on' : ''}" onclick="elegirFondo('${k}')">${k === f ? '● ' : '○ '}${l}</button>`).join('');
+}
+function menuFondo(){ const op = document.getElementById('fondo-opciones'); if(op) op.hidden = !op.hidden; _fondoAplicar(); }
+function elegirFondo(k){ try { localStorage.setItem(LS_FONDO, k); } catch(e){} _fondoAplicar(); }
+function toggleNubes(){ try { localStorage.setItem(LS_NUBES, _nubesMueven() ? 'off' : 'on'); } catch(e){} _fondoAplicar(); }
+_fondoAplicar();
 </script>
 </body>
 </html>
