@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>JB Marte Finance</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet" />
 <style>
@@ -1542,7 +1542,6 @@ html.tema-nieve body::after, html.tema-nieve #app-shell::before { display:none; 
 
 /* ═══ Tablero (iPad y Mac) ═══ */
 #mtab-tablero { display:none !important; }
-@media (max-width:759px){ #float-nav [data-k="tablero"] { display:none !important; } }
 .tb-grid { display:grid; grid-template-columns:repeat(12, minmax(0,1fr)); gap:12px; }
 .tb-c { background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px 16px; min-width:0; box-shadow:0 12px 30px -14px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06); cursor:pointer; transition:border-color .15s; }
 .tb-c:hover { border-color:var(--border2); }
@@ -1563,6 +1562,25 @@ html.tema-nieve body::after, html.tema-nieve #app-shell::before { display:none; 
 .tb-msg:first-of-type { border-top:none; }
 .tb-msg i { width:3px; border-radius:2px; flex-shrink:0; }
 @media (max-width:1000px){ .tb-5 { grid-column:span 6; } .tb-4 { grid-column:span 6; } .tb-3.tb-salud, .tb-3.tb-pagos { grid-column:span 6; } }
+/* ═══ iPhone: sin acercar la pantalla (ni al escribir, ni con los dedos, ni con doble toque) ═══ */
+html { touch-action: pan-x pan-y; }
+@media (max-width:760px){ input, select, textarea { font-size:16px !important; } }
+
+/* ═══ Tablero: en el iPhone el botón sí sale (dice que no está disponible) ═══ */
+/* Cuadros que giran (un toque) */
+.tb-flip { background:none !important; border:none !important; box-shadow:none !important; padding:0 !important; perspective:1400px; }
+.tb-in { display:grid; height:100%; transform-style:preserve-3d; -webkit-transform-style:preserve-3d; transition:transform .8s cubic-bezier(.2,.9,.25,1.12); }
+.tb-flip.girada .tb-in { transform:rotateY(180deg); }
+.tb-cara { grid-area:1 / 1; min-width:0; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:14px 16px; -webkit-backface-visibility:hidden; backface-visibility:hidden; transform:rotateY(0deg); box-shadow:0 12px 30px -14px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.06); position:relative; }
+.tb-cara.tb-atras { transform:rotateY(180deg); }
+.tb-flip:hover .tb-cara { border-color:var(--border2); }
+.tb-giro { position:absolute; bottom:9px; right:12px; font-size:12px; color:var(--muted); opacity:.75; }
+.tb-flip svg { pointer-events:none; }
+#tr-tip-tb, #tr-tip-tbi { display:none; }
+.tb-ind { display:grid; grid-template-columns:1fr auto; gap:2px 10px; font-size:12px; color:var(--muted2); margin-top:10px; }
+.tb-ind b { color:var(--text); font-weight:600; text-align:right; font-variant-numeric:tabular-nums; }
+.tb-ind .tb-bar { grid-column:1 / -1; margin:0 0 6px; height:4px; }
+@media (prefers-reduced-motion: reduce){ .tb-in { transition:none; } }
 </style>
 </head>
 <body>
@@ -10335,69 +10353,99 @@ function _temporadaCelebrar(){
 // sola pantalla. Cada cuadro te lleva a su sección. Solo lee tus datos.
 // En el iPhone no aparece (no cabe); ahí todo sigue igual.
 // ═════════════════════════════════════════════════════════════════════════
-let _tbMes = null;
+let _tbMes = null, _tbAcciones = [], _tbTimer = null, _tbUlt = null;
+const _tbGiradas = new Set();
 function tbSetMes(m){ _tbMes = m; renderTablero(); }
 function _tbIrMes(m, abrirMensajes){ try { if(abrirMensajes) _alertasAbiertas = true; switchMonth(m); _syncInicio(); window.scrollTo({ top: 0 }); if(abrirMensajes) renderAlerts(); } catch(e){} }
 function _tbIrA(fn){ try { fn(); _syncInicio(); window.scrollTo({ top: 0 }); } catch(e){} }
+// Un toque: gira el cuadro (si gira). Dos toques: te lleva a su sección.
+function _tbGirar(el){ if(!el || !el.dataset.flip) return; el.classList.toggle('girada'); if(el.classList.contains('girada')) _tbGiradas.add(el.dataset.flip); else _tbGiradas.delete(el.dataset.flip); }
+function tbToque(el, i){
+  if(_tbTimer && _tbUlt === el){ clearTimeout(_tbTimer); _tbTimer = null; _tbUlt = null; const f = _tbAcciones[i]; if(f) f(); return; }
+  if(_tbTimer){ clearTimeout(_tbTimer); _tbGirar(_tbUlt); }   // tocaste otro cuadro: el anterior gira ya
+  _tbUlt = el;
+  _tbTimer = setTimeout(()=>{ _tbTimer = null; _tbUlt = null; _tbGirar(el); }, 260);
+}
 // La próxima vez que suele llegar tu sueldo (según los días en que lo anotas)
 function _tbProximaQuincena(){
   const hoy = new Date(); hoy.setHours(0,0,0,0); const cuenta = {};
   for(let k = 0; k < 3; k++){ const m = hoy.getMonth() - k; if(m < 0) break;
     _grE(data, m).forEach(e=>{ if(e.type === 'income' && e.cat === 'Nómina / Salario'){ const d = _recDiaDe(e, m); if(d) cuenta[d] = (cuenta[d] || 0) + 1; } }); }
   const dias = Object.entries(cuenta).sort((a,b)=>b[1] - a[1]).slice(0, 2).map(x=>Number(x[0])); if(!dias.length) return null;
-  const prox = dias.map(d=>{ const f = new Date(hoy); f.setDate(f.getDate() + _diasHasta(d)); return f; }).sort((a,b)=>a - b)[0];
-  return prox;
+  return dias.map(d=>{ const f = new Date(hoy); f.setDate(f.getDate() + _diasHasta(d)); return f; }).sort((a,b)=>a - b)[0];
 }
+const _tbUsd = (v, signo) => (signo && v > 0 ? '+' : v < 0 ? '−' : '') + 'US$' + Math.abs(v / (usdRate || 1)).toLocaleString('en-US', { minimumFractionDigits:2, maximumFractionDigits:2 });
 function renderTablero(){
   const panel = document.getElementById('panel-tablero'); if(!panel) return;
-  const yr = _curDataYear(), hoy = new Date(), vivo = (yr === CURRENT_YEAR);
-  const hasta = vivo ? hoy.getMonth() : 11;
+  // En el iPhone no cabe
+  if(window.innerWidth < 760){
+    panel.innerHTML = `<div class="gr-head"><div class="t">Tablero</div></div><div class="gr-card"><div class="gr-empty">📱 El Tablero no está disponible en el iPhone.<br>Está hecho para pantallas grandes: ábrelo en tu <b style="color:var(--text)">iPad</b> o tu <b style="color:var(--text)">Mac</b>.</div></div>`; return; }
+  const yr = _curDataYear(), hoy = new Date(), vivo = (yr === CURRENT_YEAR) && !(typeof viewerActive !== 'undefined' && viewerActive);
+  const hasta = (yr === CURRENT_YEAR) ? hoy.getMonth() : 11;
   const conDatos = []; for(let m = 0; m <= hasta; m++) if(_grE(data, m).length) conDatos.push(m);
   if(!conDatos.length){ panel.innerHTML = `<div class="gr-head"><div class="t">Tablero</div></div><div class="gr-card"><div class="gr-empty">Todavía no hay movimientos en ${yr}.</div></div>`; return; }
-  if(_tbMes === null || !conDatos.includes(_tbMes)) _tbMes = vivo && conDatos.includes(hoy.getMonth()) ? hoy.getMonth() : conDatos[conDatos.length - 1];
-  const m = _tbMes, nomMes = MONTHS[m], enCurso = vivo && m === hoy.getMonth();
+  if(_tbMes === null || !conDatos.includes(_tbMes)) _tbMes = (yr === CURRENT_YEAR) && conDatos.includes(hoy.getMonth()) ? hoy.getMonth() : conDatos[conDatos.length - 1];
+  const m = _tbMes, nomMes = MONTHS[m], nm = nomMes.toLowerCase(), enCurso = (yr === CURRENT_YEAR) && m === hoy.getMonth();
   const T = _grTotales(data), t = T[m], A = _mesAnterior(m), ta = A ? A.t : null, nomAnt = A ? A.nombre.toLowerCase() : '';
   const pct = t.inc > 0 ? t.net / t.inc * 100 : null, meta = (typeof _metaAhorro === 'number') ? _metaAhorro : 20;
   const avance = (pct !== null && meta > 0) ? Math.max(0, Math.min(1, pct / meta)) : 0;
-  const kpi = (clase, l, v, c, sub, accion, extra) => `<div class="tb-c ${clase}" onclick="${accion}"><div class="l">${l}</div><div class="v" style="color:${c}">${v}</div>${extra || ''}<div class="s">${sub}</div></div>`;
-  const cambioCap = t.end - t.start;
+  _tbAcciones = [];
+  const accion = fn => { _tbAcciones.push(fn); return _tbAcciones.length - 1; };
+  // Cuadro normal (dos toques: ir) y cuadro que gira (un toque: girar · dos toques: ir)
+  const cuadro = (clase, ir, html) => `<div class="tb-c ${clase}" onclick="tbToque(this, ${accion(ir)})">${html}</div>`;
+  const giratorio = (clase, clave, ir, frente, atras) => `<div class="tb-c tb-flip ${clase}${_tbGiradas.has(clave) ? ' girada' : ''}" data-flip="${clave}" onclick="tbToque(this, ${accion(ir)})"><div class="tb-in"><div class="tb-cara"><span class="tb-giro">↻</span>${frente}</div><div class="tb-cara tb-atras"><span class="tb-giro">↻</span>${atras}</div></div></div>`;
+  const kpiTxt = (l, v, c, sub, extra) => `<div class="l">${l}</div><div class="v" style="color:${c}">${v}</div>${extra || ''}<div class="s">${sub}</div>`;
+  const tasa = `A ${Number(usdRate || 0).toFixed(2)} pesos por dólar`;
+  const irGastos = ()=>_tbIrA(()=>{ _gaMes = m; _gaCat = null; switchToGastos(); });
   let html = '';
-  html += kpi('tb-3', enCurso ? 'Capital actual' : `Capital al cierre de ${nomMes.toLowerCase()}`, fmtSigned(t.end), t.end >= 0 ? 'var(--green)' : 'var(--red)', `${cambioCap >= 0 ? '▲' : '▼'} ${fmt(Math.abs(cambioCap))} ${enCurso ? 'este mes' : 'en el mes'}`, `_tbIrA(()=>switchToAnnual())`);
-  html += kpi('tb-3', `Entró en ${nomMes.toLowerCase()}`, fmt(t.inc), 'var(--green)', ta ? `${nomAnt}: ${fmt(ta.inc)}` : '&nbsp;', `_tbIrA(()=>switchToTrabajos())`);
-  html += kpi('tb-3', `Salió en ${nomMes.toLowerCase()}`, fmt(t.exp), 'var(--red)', ta ? `${nomAnt} completo: ${fmt(ta.exp)}` : '&nbsp;', `_tbIrA(()=>{ _gaMes = ${m}; _gaCat = null; switchToGastos(); })`);
-  html += kpi('tb-3', '% ahorrado', pct === null ? '—' : `${Math.round(pct)}%`, pct === null ? 'var(--muted2)' : pct >= meta ? 'var(--green)' : pct >= 0 ? '#e3b04f' : 'var(--red)',
-    pct === null ? 'Todavía sin ingresos este mes' : `Meta ${meta}% · ${pct >= meta ? '¡llegaste! 🎉' : `te faltan ${fmt(Math.max(0, t.inc * meta / 100 - t.net))}`}`, `_tbIrMes(${m}); openAhorroPanel()`,
-    `<div class="tb-bar"><i style="width:${(avance * 100).toFixed(1)}%;background:${pct !== null && pct >= meta ? 'var(--green)' : pct !== null && pct >= 0 ? '#e3b04f' : 'var(--red)'}"></i></div>`);
-  // Gráfica de gastos del año
-  const mesesG = Array.from({length:12}, (_,k)=> parseFloat(_gaSuma(_gaGastos(data, k)).toFixed(2)));
-  const fPrev = _grFuentes()[yr - 1], prevG = (fPrev && _grTieneDatos(fPrev)) ? Array.from({length:12}, (_,k)=> parseFloat(_gaSuma(_gaGastos(fPrev, k)).toFixed(2))) : null;
+  // ── Fila 1: capital, entró, salió (giran a dólares) y % ahorrado
+  const cambioCap = t.end - t.start, lCap = enCurso ? 'Capital actual' : `Capital al cierre de ${nm}`;
+  html += giratorio('tb-3', 'capital', ()=>_tbIrA(()=>switchToAnnual()),
+    kpiTxt(lCap, fmtSigned(t.end), t.end >= 0 ? 'var(--green)' : 'var(--red)', `${cambioCap >= 0 ? '▲' : '▼'} ${fmt(Math.abs(cambioCap))} ${enCurso ? 'este mes' : 'en el mes'}`),
+    kpiTxt(`${lCap} · en dólares`, _tbUsd(t.end, true), t.end >= 0 ? 'var(--green)' : 'var(--red)', tasa));
+  html += giratorio('tb-3', 'entro', ()=>_tbIrA(()=>switchToTrabajos()),
+    kpiTxt(`Entró en ${nm}`, fmt(t.inc), 'var(--green)', ta ? `${nomAnt}: ${fmt(ta.inc)}` : '&nbsp;'),
+    kpiTxt(`Entró en ${nm} · en dólares`, _tbUsd(t.inc), 'var(--green)', ta ? `${nomAnt}: ${_tbUsd(ta.inc)}` : tasa));
+  html += giratorio('tb-3', 'salio', irGastos,
+    kpiTxt(`Salió en ${nm}`, fmt(t.exp), 'var(--red)', ta ? `${nomAnt} completo: ${fmt(ta.exp)}` : '&nbsp;'),
+    kpiTxt(`Salió en ${nm} · en dólares`, _tbUsd(t.exp), 'var(--red)', ta ? `${nomAnt} completo: ${_tbUsd(ta.exp)}` : tasa));
+  html += cuadro('tb-3', ()=>{ _tbIrMes(m); openAhorroPanel(); }, kpiTxt('% ahorrado', pct === null ? '—' : `${Math.round(pct)}%`, pct === null ? 'var(--muted2)' : pct >= meta ? 'var(--green)' : pct >= 0 ? '#e3b04f' : 'var(--red)',
+    pct === null ? 'Todavía sin ingresos este mes' : `Meta ${meta}% · ${pct >= meta ? '¡llegaste! 🎉' : `te faltan ${fmt(Math.max(0, t.inc * meta / 100 - t.net))}`}`,
+    `<div class="tb-bar"><i style="width:${(avance * 100).toFixed(1)}%;background:${pct !== null && pct >= meta ? 'var(--green)' : pct !== null && pct >= 0 ? '#e3b04f' : 'var(--red)'}"></i></div>`));
+  // ── Fila 2: gráfica (gastos ↻ ingresos), en qué gastas ↻ de dónde te entra, Salud
+  const fPrev = _grFuentes()[yr - 1], hayPrev = !!(fPrev && _grTieneDatos(fPrev));
+  const porMes = (src, fn) => Array.from({length:12}, (_,k)=> parseFloat(_grE(src, k).reduce((a,e)=> a + (fn(e) ? (e.amount || 0) : 0), 0).toFixed(2)));
+  const esGasto = e => e.type === 'expense', esIngreso = e => e.type === 'income' && !ING_APARTE.includes(e.cat);
   const anchoG = Math.round((panel.clientWidth || 1000) * (panel.clientWidth > 1000 ? 5/12 : 1/2));
-  html += `<div class="tb-c tb-5" onclick="_tbIrA(()=>{ _gaMes = ${m}; _gaCat = null; switchToGastos(); })"><h3>Tus gastos de ${yr} <span>${prevG ? `punteado: ${yr - 1}` : ''}</span></h3>${_trGraficaHTML('tb', yr, mesesG, prevG, hasta, { color:'var(--red)', ancho: anchoG })}</div>`;
-  // En qué gastas más
-  const porCat = {}; _gaGastos(data, m).forEach(e=>{ porCat[e.cat] = (porCat[e.cat] || 0) + (e.amount || 0); });
-  const topC = Object.entries(porCat).sort((a,b)=>b[1] - a[1]).slice(0, 4), mxC = Math.max(1, ...topC.map(x=>x[1]));
-  const difG = ta ? t.exp - ta.exp : null;
-  html += `<div class="tb-c tb-4" onclick="_tbIrA(()=>{ _gaMes = ${m}; _gaCat = null; switchToGastos(); })"><h3>En qué gastas más <span>${nomMes.toLowerCase()}</span></h3>
-    ${topC.length ? topC.map(([c,v])=>`<div class="tb-row"><span class="d">${esc(_grCatNombre(c))}</span><span class="a">${fmt(v)}</span></div><div class="tb-bar"><i style="width:${(v / mxC * 100).toFixed(1)}%;background:var(--red)"></i></div>`).join('') : '<div class="s">Sin gastos este mes.</div>'}
-    ${difG !== null && Math.abs(difG) >= 0.005 ? `<div class="s" style="margin-top:8px;color:${difG > 0 ? 'var(--red)' : 'var(--green)'}">${difG > 0 ? '▲' : '▼'} ${fmt(Math.abs(difG))} ${difG > 0 ? 'más' : 'menos'} que todo ${nomAnt}${enCurso ? ' · el mes no termina' : ''}</div>` : ''}</div>`;
-  // Salud
+  html += giratorio('tb-5', 'grafica', irGastos,
+    `<h3>Tus gastos de ${yr} <span>${hayPrev ? `punteado: ${yr - 1}` : ''}</span></h3>${_trGraficaHTML('tb', yr, porMes(data, esGasto), hayPrev ? porMes(fPrev, esGasto) : null, hasta, { color:'var(--red)', ancho: anchoG })}`,
+    `<h3>Tus ingresos de ${yr} <span>${hayPrev ? `punteado: ${yr - 1}` : ''}</span></h3>${_trGraficaHTML('tbi', yr, porMes(data, esIngreso), hayPrev ? porMes(fPrev, esIngreso) : null, hasta, { color:'var(--green)', ancho: anchoG })}`);
+  const filas = (obj, color, nombre) => { const L = Object.entries(obj).sort((a,b)=>b[1] - a[1]).slice(0, 4), mx = Math.max(1, ...L.map(x=>x[1]));
+    return L.length ? L.map(([k,v])=>`<div class="tb-row"><span class="d">${esc(nombre(k))}</span><span class="a">${fmt(v)}</span></div><div class="tb-bar"><i style="width:${(v / mx * 100).toFixed(1)}%;background:${color}"></i></div>`).join('') : '<div class="s">Nada todavía este mes.</div>'; };
+  const gCat = {}, iFu = {};
+  _grE(data, m).forEach(e=>{ if(esGasto(e)) gCat[e.cat] = (gCat[e.cat] || 0) + (e.amount || 0); else if(esIngreso(e)){ const f = _fuenteIngreso(e); iFu[f] = (iFu[f] || 0) + (e.amount || 0); } });
+  const linea = (dif, masMalo, txtMas, txtMenos) => (dif === null || Math.abs(dif) < 0.005) ? '' : `<div class="s" style="margin-top:8px;color:${(dif > 0) === masMalo ? 'var(--red)' : 'var(--green)'}">${dif > 0 ? '▲' : '▼'} ${fmt(Math.abs(dif))} ${dif > 0 ? txtMas : txtMenos} que todo ${nomAnt}${enCurso ? ' · el mes no termina' : ''}</div>`;
+  const incSinPrest = Object.values(iFu).reduce((a,v)=>a + v, 0);
+  let incAntSinPrest = null; if(ta){ const srcA = m > 0 ? data : (_grFuentes()[yr - 1] || {}), mA = m > 0 ? m - 1 : 11; incAntSinPrest = _grE(srcA, mA).reduce((a,e)=>a + (esIngreso(e) ? (e.amount || 0) : 0), 0); }
+  html += giratorio('tb-4', 'categorias', irGastos,
+    `<h3>En qué gastas más <span>${nm}</span></h3>${filas(gCat, 'var(--red)', k=>_grCatNombre(k))}${linea(ta ? t.exp - ta.exp : null, true, 'más', 'menos')}`,
+    `<h3>De dónde te entra más <span>${nm}</span></h3>${filas(iFu, 'var(--green)', k=>k)}${linea(incAntSinPrest !== null ? incSinPrest - incAntSinPrest : null, false, 'más', 'menos')}`);
   let salud = '';
   try { const S = _saludCalc(m, yr), [nivel, color] = _saludNivel(S.score);
     const antes = m > 0 ? [yr, m - 1] : (_grFuentes()[yr - 1] ? [yr - 1, 11] : null), P = antes ? _saludCalc(antes[1], antes[0]) : null, dif = P ? S.score - P.score : null;
     const R = 70, C = Math.PI * R, off = C * (1 - S.score / 100);
-    salud = `<svg viewBox="0 0 180 104" width="150" style="display:block;margin:6px auto 0"><path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="var(--surf)" stroke-width="14" stroke-linecap="round"/><path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/><text x="90" y="84" text-anchor="middle" font-size="34" font-weight="700" fill="var(--text)">${S.score}</text></svg>
-      <div class="s" style="text-align:center">${nivel}${dif !== null ? ` · <span style="color:${dif >= 0 ? 'var(--green)' : 'var(--red)'}">${dif >= 0 ? '▲' : '▼'} ${Math.abs(dif)}</span> vs ${MONTHS[antes[1]].toLowerCase()}` : ''}</div>`; } catch(e){ salud = '<div class="s">—</div>'; }
-  html += `<div class="tb-c tb-3 tb-salud" onclick="_tbIrA(()=>switchToSalud())"><div class="l">Salud financiera</div>${salud}</div>`;
-  // Mensajes
+    salud = `<svg viewBox="0 0 180 104" width="140" style="display:block;margin:4px auto 0"><path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="var(--surf)" stroke-width="14" stroke-linecap="round"/><path d="M20 94 A70 70 0 0 1 160 94" fill="none" stroke="${color}" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/><text x="90" y="84" text-anchor="middle" font-size="34" font-weight="700" fill="var(--text)">${S.score}</text></svg>
+      <div class="s" style="text-align:center">${nivel}${dif !== null ? ` · <span style="color:${dif >= 0 ? 'var(--green)' : 'var(--red)'}">${dif >= 0 ? '▲' : '▼'} ${Math.abs(dif)}</span> vs ${MONTHS[antes[1]].toLowerCase()}` : ''}</div>
+      <div class="tb-ind">${S.ind.map(x=>`<span>${x.n}</span><b style="color:${x.c}">${x.v}</b><div class="tb-bar"><i style="width:${(x.max ? x.pts / x.max * 100 : 0).toFixed(1)}%;background:${x.c}"></i></div>`).join('')}</div>`; } catch(e){ salud = '<div class="s">—</div>'; }
+  html += cuadro('tb-3 tb-salud', ()=>_tbIrA(()=>switchToSalud()), `<div class="l">Salud financiera</div>${salud}`);
+  // ── Fila 3: mensajes, últimos movimientos, próximos pagos
   let msgs = []; try { msgs = vivo ? generateAlerts() : []; } catch(e){}
-  html += `<div class="tb-c tb-4" onclick="_tbIrMes(new Date().getMonth(), true)"><h3>Mensajes <span>${msgs.length || ''}</span></h3>
-    ${msgs.length ? msgs.slice(0, 5).map(a=>`<div class="tb-msg"><i style="background:${a.c}"></i><span><b>${esc(a.t)}</b></span></div>`).join('') + (msgs.length > 5 ? `<div class="s" style="margin-top:6px">y ${msgs.length - 5} más</div>` : '') : '<div class="s">No hay mensajes ahora. 👌</div>'}</div>`;
-  // Últimos movimientos
+  html += cuadro('tb-4', ()=>_tbIrMes(new Date().getMonth(), true), `<h3>Mensajes <span>${msgs.length || ''}</span></h3>
+    ${msgs.length ? msgs.slice(0, 5).map(a=>`<div class="tb-msg"><i style="background:${a.c}"></i><span><b>${esc(a.t)}</b></span></div>`).join('') + (msgs.length > 5 ? `<div class="s" style="margin-top:6px">y ${msgs.length - 5} más</div>` : '') : '<div class="s">No hay mensajes ahora. 👌</div>'}`);
   const ult = (_grE(data, m) || []).slice().sort((a,b)=>(Number(b.id) || 0) - (Number(a.id) || 0)).slice(0, 6);
-  html += `<div class="tb-c tb-5" onclick="_tbIrMes(${m})"><h3>Últimos movimientos <span>${vivo ? '＋ Agregar' : nomMes}</span></h3>
+  html += cuadro('tb-5', ()=>_tbIrMes(m), `<h3>Últimos movimientos <span>${vivo ? '＋ Agregar' : nomMes}</span></h3>
     ${ult.length ? ult.map(e=>{ const ing = e.type === 'income', cat = ing ? (_catLabel(e.cat, 'income') || e.cat) : _grCatNombre(e.cat);
-      return `<div class="tb-row"><span class="d">${esc(e.desc || cat || 'Sin descripción')}<small>${esc([e.date, e.trabajo ? '💼 ' + e.trabajo : cat].filter(Boolean).join(' · '))}</small></span><span class="a" style="color:${ing ? 'var(--green)' : 'var(--red)'}">${ing ? '+' : '−'}${fmt(e.amount || 0)}</span></div>`; }).join('') : '<div class="s">Sin movimientos.</div>'}</div>`;
-  // Próximos pagos y récord del momento
+      return `<div class="tb-row"><span class="d">${esc(e.desc || cat || 'Sin descripción')}<small>${esc([e.date, e.trabajo ? '💼 ' + e.trabajo : cat].filter(Boolean).join(' · '))}</small></span><span class="a" style="color:${ing ? 'var(--green)' : 'var(--red)'}">${ing ? '+' : '−'}${fmt(e.amount || 0)}</span></div>`; }).join('') : '<div class="s">Sin movimientos.</div>'}`);
   const fechaCorta = f => `${f.getDate()} ${MONTHS[f.getMonth()].slice(0,3).toLowerCase()}`;
   const pagos = [];
   if(vivo){ (tarjetas || []).forEach(tj=>{ if(!tj || tj.cerrada) return; const pg = _diaValido(tj.pago), co = _diaValido(tj.corte);
@@ -10405,17 +10453,45 @@ function renderTablero(){
       if(co){ const f = new Date(); f.setHours(0,0,0,0); f.setDate(f.getDate() + _diasHasta(co)); pagos.push({ f, t:`✂️ ${esc(tj.nombre)}`, s:'corte', c:'var(--text)' }); } });
     const q = _tbProximaQuincena(); if(q) pagos.push({ f:q, t:'💼 Sueldo', s:'próximo', c:'var(--green)' }); }
   pagos.sort((a,b)=>a.f - b.f);
+  let R = null; try { R = _recCalc('siempre'); } catch(e){}
   let record = '';
-  try { const { racha, tipo } = calcularRachas(); const R = _recCalc('siempre');
-    if(vivo && tipo === 'sin' && racha >= 1) record = `🔥 Llevas <b style="color:var(--text)">${racha} ${racha === 1 ? 'día' : 'días'}</b> sin gastar${R.racha ? ` (tu récord: ${R.racha.n})` : ''}`;
-    else if(R.mejorMes) record = `🏆 Tu mejor mes: <b style="color:var(--text)">${MONTHS[R.mejorMes.m]}${R.mejorMes.y !== yr ? ' ' + R.mejorMes.y : ''}</b>, ahorraste ${Math.round(R.mejorMes.pct)}%`; } catch(e){}
-  html += `<div class="tb-c tb-3 tb-pagos" onclick="_tbIrA(()=>switchToCards())"><h3>Próximos pagos</h3>
+  try { const { racha, tipo } = calcularRachas();
+    if(vivo && tipo === 'sin' && racha >= 1) record = `🔥 Llevas <b style="color:var(--text)">${racha} ${racha === 1 ? 'día' : 'días'}</b> sin gastar${R && R.racha ? ` (tu récord: ${R.racha.n})` : ''}`;
+    else if(R && R.mejorMes) record = `🏆 Tu mejor mes: <b style="color:var(--text)">${MONTHS[R.mejorMes.m]}${R.mejorMes.y !== yr ? ' ' + R.mejorMes.y : ''}</b>, ahorraste ${Math.round(R.mejorMes.pct)}%`; } catch(e){}
+  html += cuadro('tb-3 tb-pagos', ()=>_tbIrA(()=>switchToCards()), `<h3>Próximos pagos</h3>
     ${pagos.length ? pagos.slice(0, 4).map(x=>`<div class="tb-row"><span class="d">${x.t}<small>${x.s}</small></span><span class="a" style="color:${x.c}">${fechaCorta(x.f)}</span></div>`).join('') : `<div class="s">${vivo ? 'Pon las fechas de corte y pago de tus tarjetas en 💳 Tarjetas.' : 'Año cerrado.'}</div>`}
-    ${record ? `<div class="l" style="margin-top:12px">Récord del momento</div><div class="s" style="margin-top:4px">${record}</div>` : ''}</div>`;
-  panel.innerHTML = `<div class="gr-head"><div class="t">Tablero</div><div class="s">Todo tu mes de un vistazo${enCurso ? ' · ' + esc(hoy.toLocaleDateString('es-DO', { weekday:'long', day:'numeric', month:'long' }).replace(',', '')) : ''}. Toca cualquier cuadro para ir a su sección.</div></div>
-    <div class="ec-months">${conDatos.slice().reverse().map(k=>`<button type="button" class="ec-m${k === m ? ' on' : ''}" onclick="tbSetMes(${k})">${MONTHS[k]}${vivo && k === hoy.getMonth() ? ' · en curso' : ''}</button>`).join('')}</div>
+    ${record ? `<div class="l" style="margin-top:12px">Récord del momento</div><div class="s" style="margin-top:4px">${record}</div>` : ''}`);
+  // ── Fila 4: tus cuentas, tus tarjetas de crédito, tus récords
+  if(vivo && (tarjetasDebito || []).length){
+    const cuentas = tarjetasDebito.map(tj=>({ tj, v: debitoSaldo(tj) }));
+    html += cuadro('tb-4', ()=>_tbIrA(()=>{ switchToCards(); try { switchCardsSubTab('debito'); } catch(e){} }), `<h3>Tus cuentas <span>débito</span></h3>
+      ${cuentas.map(x=>`<div class="tb-row"><span class="d">🏦 ${esc(x.tj.nombre)}${x.tj.digitos ? `<small>•••• ${esc(String(x.tj.digitos))}</small>` : ''}</span><span class="a" style="color:${x.v >= 0 ? 'var(--text)' : 'var(--red)'}">${fmt(x.v)}</span></div>`).join('')}
+      <div class="tb-row" style="font-weight:600"><span class="d">Total</span><span class="a">${fmt(cuentas.reduce((a,x)=>a + x.v, 0))}</span></div>`);
+  }
+  const abiertas = (tarjetas || []).filter(tj=>tj && !tj.cerrada);
+  if(abiertas.length){
+    html += cuadro('tb-4', ()=>_tbIrA(()=>{ switchToCards(); try { switchCardsSubTab('credito'); } catch(e){} }), `<h3>Tus tarjetas de crédito <span>${nm}</span></h3>
+      ${abiertas.map(tj=>{ let usado = 0; try { const x = cardSpentByMonth(tj, yr).find(z=>z.mi === m); usado = x ? x.gastado : 0; } catch(e){}
+        const lim = tj.inicio || 0, p = lim > 0 ? usado / lim * 100 : null, c = p === null ? 'var(--muted)' : p >= 50 ? 'var(--red)' : p >= 30 ? '#e3b04f' : 'var(--green)';
+        return `<div class="tb-row"><span class="d">💳 ${esc(tj.nombre)}<small>${lim > 0 ? `límite ${fmt(lim)}` : 'sin límite'}</small></span><span class="a">${fmt(usado)}${p !== null ? ` <span style="color:${c}">· ${Math.round(p)}%</span>` : ''}</span></div><div class="tb-bar"><i style="width:${Math.min(100, p || 0).toFixed(1)}%;background:${c}"></i></div>`; }).join('')}
+      <div class="s" style="margin-top:8px">Lo que pagaste de cada tarjeta en ${nm} y qué parte de su límite es. Sano: menos del 30%.</div>`);
+  }
+  if(R && R.hayDatos){
+    const fila = (ic, txt, v, c) => `<div class="tb-row"><span class="d">${ic} ${txt}</span><span class="a" style="color:${c}">${v}</span></div>`;
+    let rr = '';
+    if(R.mejorMes) rr += fila('🏆', `Mejor mes de ahorro<small>${MONTHS[R.mejorMes.m]}${R.mejorMes.y !== yr ? ' ' + R.mejorMes.y : ''}</small>`, `${Math.round(R.mejorMes.pct)}%`, 'var(--green)');
+    if(R.racha) rr += fila('🔥', 'Racha sin gastar', `${R.racha.n} días`, 'var(--gold2)');
+    if(R.diaCaro) rr += fila('💸', `Día más caro<small>${_recFecha(R.diaCaro.y, R.diaCaro.m, R.diaCaro.d, yr)}</small>`, fmt(R.diaCaro.v), 'var(--red)');
+    if(R.compra) rr += fila('🛍️', `Compra más grande<small>${esc(R.compra.e.desc || _grCatNombre(R.compra.e.cat))}</small>`, fmt(R.compra.v), 'var(--red)');
+    if(R.capital) rr += fila('🏦', 'Capital más alto', fmt(R.capital.end), 'var(--green)');
+    html += cuadro('tb-4', ()=>_tbIrA(()=>switchToRecords()), `<h3>Tus récords <span>de siempre</span></h3>${rr}`);
+  }
+  panel.innerHTML = `<div class="gr-head"><div class="t">Tablero</div><div class="s">Todo tu mes de un vistazo${enCurso ? ' · ' + esc(hoy.toLocaleDateString('es-DO', { weekday:'long', day:'numeric', month:'long' }).replace(',', '')) : ''}. Toca un cuadro con ↻ para darle la vuelta; tócalo dos veces para ir a su sección.</div></div>
+    <div class="ec-months">${conDatos.slice().reverse().map(k=>`<button type="button" class="ec-m${k === m ? ' on' : ''}" onclick="tbSetMes(${k})">${MONTHS[k]}${(yr === CURRENT_YEAR) && k === hoy.getMonth() ? ' · en curso' : ''}</button>`).join('')}</div>
     <div class="tb-grid">${html}</div>`;
 }
+// Si giras el iPad o cambias el tamaño de la ventana, el Tablero se acomoda
+(function(){ let t = null; window.addEventListener('resize', ()=>{ clearTimeout(t); t = setTimeout(()=>{ const p = document.getElementById('panel-tablero'); if(p && p.style.display === 'block'){ try { renderTablero(); } catch(e){} } }, 200); }); })();
 
 // ── Menú de tu cuenta (botón con tus iniciales arriba a la derecha) ──
 function toggleMenuUsuario(ev){ if(ev) ev.stopPropagation(); const m = document.getElementById('user-menu'), b = document.getElementById('avatar-btn'); if(!m) return; const ab = !m.classList.contains('show'); m.classList.toggle('show', ab); if(b) b.setAttribute('aria-expanded', String(ab)); }
@@ -10930,6 +11006,13 @@ function _sonarGenerado(tipo){
   };
 })();
 _sonidoBoton();
+
+// iPhone/iPad: que no se pueda acercar la pantalla con dos dedos (Safari ignora
+// user-scalable=no; estos eventos son los suyos para el pellizco).
+(function(){ try {
+  ['gesturestart','gesturechange','gestureend'].forEach(t=> document.addEventListener(t, e=>e.preventDefault(), { passive:false }));
+  document.addEventListener('touchmove', e=>{ if(e.scale && e.scale !== 1) e.preventDefault(); }, { passive:false });
+} catch(e){} })();
 </script>
 </body>
 </html>
