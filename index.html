@@ -1598,6 +1598,29 @@ html[data-fondo="grafito"] #topbar { background:rgba(12,12,14,0.88); }
 
 /* ═══ Tablero: usa casi todo el ancho de la pantalla ═══ */
 body.en-tablero .shell, body.en-tablero #topbar .tb-in { max-width:min(1760px, 100%); }
+/* ═══ Inicio: dos gráficas pequeñas (capital · entró y salió) ═══ */
+.mc-dos { display:grid; grid-template-columns:1fr 1fr; gap:22px; }
+@media (max-width:699px){ .mc-dos { grid-template-columns:1fr; gap:14px; } }
+.mc-una .mc-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+.mc-una .mc-t { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.mc-una .mc-v { font:700 16px var(--num,'Manrope'),'DM Sans',sans-serif; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.mc-una .mc-v small { font:400 11px 'DM Sans',sans-serif; color:var(--muted2); margin-left:4px; }
+.mc-una svg { cursor:pointer; margin-top:6px; }
+.mc-tip { min-height:16px; font-size:11.5px; color:var(--muted2); margin-top:2px; }
+.mc-tip b { color:var(--text); }
+.mc-una[hidden] { display:none; }
+.mc-sw { display:flex; gap:6px; margin-bottom:10px; }
+.mc-sw button { background:none; border:1px solid var(--border2); border-radius:999px; color:var(--muted2); font:500 12px 'DM Sans',sans-serif; padding:5px 12px; cursor:pointer; }
+.mc-sw button.on { color:var(--text); border-color:var(--gold2); background:var(--surf); }
+/* ═══ Salud: por qué subió o bajó tu nota ═══ */
+button.sa-chg { border:none; cursor:pointer; font-family:inherit; }
+button.sa-chg:hover { filter:brightness(1.2); }
+.sa-por { margin-top:10px; background:var(--surf); border:1px solid var(--border); border-radius:12px; padding:10px 12px; font-size:12.5px; color:var(--muted2); line-height:1.5; max-width:560px; }
+.sa-por[hidden] { display:none; }
+.sa-por .f { display:flex; justify-content:space-between; gap:10px; padding:6px 0; border-top:1px solid var(--border); }
+.sa-por .f:first-of-type { border-top:none; }
+.sa-por .f b { color:var(--text); font-weight:600; }
+.sa-por .f span:last-child { white-space:nowrap; font-weight:700; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
@@ -8261,29 +8284,48 @@ function editCardExpiry(idx){
     return r;
   };
 })();
-// 51 · Mini gráfica de ingresos contra gastos (12 meses)
+// 51 · Inicio (dic 2026): dos gráficas pequeñas en lugar de las barras de mes a mes:
+//      tu capital al cierre de cada mes, y lo que entró y salió (dos líneas).
+//      Al tocar un mes te dice sus números. Solo lee tus datos.
+function _mcLinea(id, W, H, series, hasta, tip, desde0){
+  const L = 6, R = W - 6, Tp = 8, B = H - 20;
+  const vals = []; series.forEach(sr=> sr.v.slice(0, hasta + 1).forEach(v=>vals.push(v)));
+  let mn = Math.min(...vals), mx = Math.max(...vals);
+  if(desde0) mn = Math.min(0, mn);
+  if(mx === mn){ mx = mn + 1; }
+  const pad = (mx - mn) * 0.12; if(!desde0) mn -= pad; mx += pad;
+  const x = m => L + 4 + m * (R - L - 8) / 11, y = v => B - (v - mn) / (mx - mn) * (B - Tp);
+  let svg = '';
+  if(mn < 0 && mx > 0) svg += `<line x1="${L}" x2="${R}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--border2)" stroke-dasharray="3 4"/>`;
+  series.forEach((sr, k)=>{ const P = sr.v.slice(0, hasta + 1).map((v,m)=>[x(m), y(v)]); if(!P.length) return;
+    if(sr.area && P.length >= 2) svg += `<defs><linearGradient id="mcg${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sr.c}" stop-opacity="0.28"/><stop offset="1" stop-color="${sr.c}" stop-opacity="0"/></linearGradient></defs><path d="${_grCurva(P)} L${P[P.length-1][0].toFixed(1)},${B} L${P[0][0].toFixed(1)},${B}Z" fill="url(#mcg${id}${k})"/>`;
+    if(P.length >= 2) svg += `<path d="${_grCurva(P)}" fill="none" stroke="${sr.c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const u = P[P.length - 1]; svg += `<circle cx="${u[0].toFixed(1)}" cy="${u[1].toFixed(1)}" r="3.6" fill="${sr.c}" stroke="var(--card)" stroke-width="2"/>`; });
+  for(let m = 0; m < 12; m++) svg += `<text x="${x(m).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" fill="${m === hasta ? 'var(--text)' : 'var(--muted)'}" font-weight="${m === hasta ? 600 : 400}" opacity="${m > hasta ? .45 : 1}">${MONTHS[m].slice(0,3)}</text>`;
+  const slot = (R - L) / 12;
+  for(let m = 0; m <= hasta; m++) svg += `<rect data-tip="${tip(m)}" x="${(x(m) - slot/2).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${B}" fill="transparent"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" onclick="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">Toca un mes para ver sus números</div>`;
+}
+let _mcVer = 'cap';   // en el iPhone se ve una gráfica a la vez
+function mcVer(k){ _mcVer = k; renderMiniChart(); }
+function mcTip(ev, id){ const el = ev.target.closest('[data-tip]'), box = document.getElementById('mc-tip-' + id); if(box && el) box.innerHTML = el.getAttribute('data-tip'); }
 function renderMiniChart(){
   const el = document.getElementById('mini-chart'); if(!el) return;
-  const t = MONTHS.map((_,mi)=>{ const md=data[mi]; let inc=0,exp=0;
-    if(md && Array.isArray(md.entries)) md.entries.forEach(e=>{ if(e.type==='income') inc+=e.amount; else if(e.type==='expense') exp+=e.amount; });
-    return {inc,exp}; });
-  const max = Math.max(0, ...t.map(x=>Math.max(x.inc,x.exp)));
-  if(max<=0){ el.innerHTML=''; return; }
-  const W=Math.max(280, Math.round((el.clientWidth||600) - 32)), H=W<500?110:130, top=6, base=H-20, slot=W/12;
-  const bw=Math.max(5, Math.min(16, slot*0.3)), gap=Math.max(2, slot*0.05);
-  const yr = (typeof _curDataYear==='function') ? _curDataYear() : CURRENT_YEAR;
-  const nowM = (yr===new Date().getFullYear()) ? new Date().getMonth() : 11;
-  let bars='';
-  t.forEach((x,i)=>{
-    const cx = slot*i + slot/2, op = i>nowM ? .25 : 1;
-    const hi = (x.inc/max)*(base-top), he = (x.exp/max)*(base-top);
-    bars += `<rect x="${(cx-bw-gap/2).toFixed(1)}" y="${(base-hi).toFixed(1)}" width="${bw}" height="${Math.max(hi,x.inc>0?2:0).toFixed(1)}" rx="3" fill="var(--green)" opacity="${op}"><title>${MONTHS[i]}: ingresos ${fmt(x.inc)}</title></rect>`;
-    bars += `<rect x="${(cx+gap/2).toFixed(1)}" y="${(base-he).toFixed(1)}" width="${bw}" height="${Math.max(he,x.exp>0?2:0).toFixed(1)}" rx="3" fill="var(--red)" opacity="${op}"><title>${MONTHS[i]}: gastos ${fmt(x.exp)}</title></rect>`;
-    bars += `<text x="${cx.toFixed(1)}" y="${H-5}" text-anchor="middle" font-size="11" font-family="DM Sans, sans-serif" fill="${i===nowM?'var(--text)':'var(--muted)'}" font-weight="${i===nowM?600:400}">${MONTHS[i].slice(0,3)}</text>`;
-  });
-  el.innerHTML = `<div class="mc-head"><span class="mc-title">${yr} mes a mes</span>
-    <span class="mc-legend"><span><i style="background:var(--green)"></i>Ingresos</span><span><i style="background:var(--red)"></i>Gastos</span></span></div>
-    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Ingresos y gastos por mes"><line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--border2)" stroke-width="1"/>${bars}</svg>`;
+  const yr = (typeof _curDataYear === 'function') ? _curDataYear() : CURRENT_YEAR;
+  const hasta = (yr === new Date().getFullYear()) ? new Date().getMonth() : 11;
+  const T = _grTotales(data);
+  if(!T.some((t,i)=> i <= hasta && (t.inc || t.exp))){ el.innerHTML = ''; return; }
+  const ancho = el.clientWidth || 600, dos = ancho >= 700;
+  const W = Math.max(260, Math.round(dos ? (ancho - 32 - 22) / 2 : ancho - 32)), H = 112;
+  const cap = T.map(t=>t.end), inc = T.map(t=>t.inc), exp = T.map(t=>t.exp);
+  const capCol = cap[hasta] >= T[0].start ? 'var(--green)' : 'var(--red)';
+  const g1 = _mcLinea('cap', W, H, [{ v:cap, c:capCol, area:true }], hasta, m=>`${MONTHS[m]}: capital al cierre <b>${fmtSigned(cap[m])}</b>${m > 0 ? ` · ${cap[m] - cap[m-1] >= 0 ? '▲' : '▼'} ${fmt(Math.abs(cap[m] - cap[m-1]))}` : ''}`, false);
+  const g2 = _mcLinea('es', W, H, [{ v:inc, c:'var(--green)' }, { v:exp, c:'var(--red)' }], hasta, m=>`${MONTHS[m]}: entró <b style='color:var(--green)'>${fmt(inc[m])}</b> · salió <b style='color:var(--red)'>${fmt(exp[m])}</b>`, true);
+  const sw = dos ? '' : `<div class="mc-sw"><button type="button" class="${_mcVer === 'cap' ? 'on' : ''}" onclick="mcVer('cap')">Capital</button><button type="button" class="${_mcVer === 'es' ? 'on' : ''}" onclick="mcVer('es')">Entró y salió</button></div>`;
+  el.innerHTML = `${sw}<div class="mc-dos">
+    <div class="mc-una"${!dos && _mcVer !== 'cap' ? ' hidden' : ''}><div class="mc-top"><span class="mc-t">Tu capital · ${yr}</span><span class="mc-v" style="color:${cap[hasta] >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtSigned(cap[hasta])}</span></div>${g1}</div>
+    <div class="mc-una"${!dos && _mcVer !== 'es' ? ' hidden' : ''}><div class="mc-top"><span class="mc-t">Entró y salió · ${yr}</span><span class="mc-v" style="font-size:11px;font-weight:500;color:var(--muted2)"><span style="color:var(--green)">━</span> entró &nbsp;<span style="color:var(--red)">━</span> salió</span></div>${g2}</div>
+  </div>`;
 }
 (function(){
   const orig = window.renderYear;
@@ -9647,6 +9689,20 @@ function _saludHistorialHTML(hasta, ancho){
 }
 function saTip(ev){ const el = ev.target.closest('[data-tip]'), box = document.getElementById('sa-tip'); if(box) box.innerHTML = el ? el.getAttribute('data-tip') : ''; }
 
+// Qué indicadores movieron tu nota contra el mes anterior, y por qué
+function _saludPorQue(S, P, nomAnt){
+  const por = {
+    ahorro:  (s)=> s > 0 ? 'ahorraste una parte mayor de lo que te entró' : 'ahorraste una parte menor de lo que te entró',
+    colchon: (s)=> s > 0 ? 'tu capital alcanza para más meses de gastos' : 'tu capital alcanza para menos meses de gastos',
+    estab:   (s)=> s > 0 ? 'tuviste menos meses gastando más de lo que entró' : 'tuviste más meses gastando más de lo que entró',
+    credito: (s)=> s > 0 ? 'usaste menos de tu límite de tarjeta' : 'usaste más de tu límite de tarjeta',
+    fuentes: (s)=> s > 0 ? 'tus ingresos dependen menos de una sola fuente' : 'tus ingresos dependen más de una sola fuente'
+  };
+  const L = S.ind.map(x=>{ const a = P.ind.find(y=>y.k === x.k); return a ? { x, a, d: x.pts - a.pts } : null; }).filter(z=> z && Math.abs(z.d) >= 0.05).sort((p,q)=>Math.abs(q.d) - Math.abs(p.d));
+  if(!L.length) return `Tus 5 indicadores quedaron casi igual que en ${nomAnt}; la diferencia viene del redondeo.`;
+  return `<div style="margin-bottom:4px">Lo que cambió contra ${nomAnt}:</div>` + L.map(z=>`<div class="f"><span><b>${z.x.n}</b>: pasó de ${z.a.v} a ${z.x.v} — ${(por[z.x.k] || (()=>''))(z.d)}.</span><span style="color:${z.d > 0 ? 'var(--green)' : 'var(--red)'}">${z.d > 0 ? '+' : '−'}${Math.abs(z.d).toFixed(1)}</span></div>`).join('')
+    + `<div style="margin-top:6px;font-size:11.5px;color:var(--muted)">Los números de la derecha son los puntos que cada indicador sumó o restó a tu nota.</div>`;
+}
 function renderSalud(){
   const panel = document.getElementById('panel-salud'); if(!panel) return;
   const yr = _curDataYear(), hasta = (yr === CURRENT_YEAR) ? new Date().getMonth() : 11;
@@ -9668,7 +9724,8 @@ function renderSalud(){
     <div class="gr-card"><div class="sa-hero">${gauge}
       <div><div class="sa-lvl" style="color:${color}">${nivel}</div>
         <div class="sa-sub">${S.score>=80 ? 'Tus finanzas están en muy buena forma.' : S.score>=65 ? 'Vas bien; hay uno o dos puntos que puedes reforzar.' : S.score>=50 ? 'Tienes una base, pero hay áreas que conviene mejorar.' : 'Hay varios puntos que necesitan atención. Empieza por las recomendaciones de abajo.'}</div>
-        ${dif!==null ? `<span class="sa-chg" style="color:${dif>=0?'var(--green)':'var(--red)'}">${dif>=0?'▲':'▼'} ${Math.abs(dif)} ${Math.abs(dif)===1?'punto':'puntos'} vs ${MONTHS[antes[1]].toLowerCase()}</span>` : ''}
+        ${dif!==null ? `<button type="button" class="sa-chg" style="color:${dif>=0?'var(--green)':'var(--red)'}" onclick="const d=document.getElementById('sa-por'); if(d) d.hidden=!d.hidden;" title="Toca para ver por qué">${dif>=0?'▲':'▼'} ${Math.abs(dif)} ${Math.abs(dif)===1?'punto':'puntos'} vs ${MONTHS[antes[1]].toLowerCase()} · ¿por qué? ▾</button>
+        <div class="sa-por" id="sa-por" hidden>${_saludPorQue(S, P, MONTHS[antes[1]].toLowerCase())}</div>` : ''}
       </div></div></div>
     ${_saludHistorialHTML(hasta, (panel.clientWidth || 676) - 36)}
     <div class="gr-card" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
