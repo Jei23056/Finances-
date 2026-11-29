@@ -1596,8 +1596,43 @@ html[data-fondo="grafito"] #topbar { background:rgba(12,12,14,0.88); }
 .um-sub button:hover { background:var(--surf); color:var(--text); }
 .um-sub button.on { color:var(--text); }
 
-/* ═══ Toda la app usa casi todo el ancho de la pantalla (monitores grandes) ═══ */
-.shell, #topbar .tb-in { max-width:min(1760px, 100%); }
+/* ═══ La app se ajusta al tamaño de cada pantalla (iPhone, iPad, Mac, monitor) ═══ */
+.shell, #topbar .tb-in { max-width:100%; }
+@media (min-width:1100px){
+  body { padding-left:clamp(16px, 2.4vw, 56px); padding-right:clamp(16px, 2.4vw, 56px); }
+  #topbar .tb-in { padding-left:clamp(16px, 2.4vw, 56px); padding-right:clamp(16px, 2.4vw, 56px); }
+}
+/* Letras un poco más grandes solo en monitores (iPhone, iPad y Mac quedan igual) */
+@media (min-width:1700px){ html { zoom:1.06; } }
+@media (min-width:2300px){ html { zoom:1.12; } }
+/* Dos tarjetas lado a lado cuando hay espacio; en pantallas pequeñas, una debajo de otra como siempre */
+.jb-par { display:contents; }
+@media (min-width:1400px){
+  .jb-par { display:grid; grid-template-columns:repeat(auto-fit, minmax(480px, 1fr)); column-gap:18px; align-items:stretch; }
+  .jb-par > * { min-width:0; }
+  .cards-grid { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); align-items:start; gap:14px 18px; }
+  .cards-grid > :not(.credit-card) { grid-column:1 / -1; }
+}
+/* Estado de cuenta: usa todo el ancho y, en pantallas grandes, sus partes van en dos columnas */
+.ec-doc { max-width:none; }
+@media (min-width:1100px){
+  .ec-doc { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:34px; align-items:start; }
+  .ec-doc > :not(.ec-sec) { grid-column:1 / -1; }
+  .ec-doc > .ec-pdf { justify-self:start; }
+}
+/* Entró y salió: barras con el ahorro de cada mes encima */
+.mc-col .mc-hl { fill:transparent; transition:fill .15s; }
+.mc-col:hover .mc-hl { fill:rgba(255,255,255,0.045); }
+.mc-ley { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px 14px; font-size:11.5px; color:var(--muted2); font-variant-numeric:tabular-nums; }
+.mc-ley b { color:var(--text); font-weight:600; }
+.mc-ley i { display:inline-block; width:9px; height:9px; border-radius:2.5px; margin-right:5px; vertical-align:-1px; }
+.mc-ley i.ln { height:2px; width:12px; border-radius:2px; vertical-align:3px; }
+@media (max-width:600px){ .mc-atras .mc-top { flex-direction:column; align-items:flex-start; gap:6px; } .mc-ley { justify-content:flex-start; font-size:11px; gap:4px 12px; } }
+@keyframes mcSube { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+.mc-flip.girada .mc-bar { transform-box:fill-box; transform-origin:50% 100%; animation:mcSube .7s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes mcLinea { from { stroke-dashoffset:var(--lg); } to { stroke-dashoffset:0; } }
+.mc-flip.girada .mc-neta { stroke-dasharray:var(--lg); animation:mcLinea .9s .35s ease-out both; }
+@media (prefers-reduced-motion: reduce){ .mc-flip.girada .mc-bar, .mc-flip.girada .mc-neta { animation:none; } }
 /* ═══ Inicio: dos gráficas pequeñas (capital · entró y salió) ═══ */
 .mc-una .mc-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
 .mc-una .mc-t { font-size:10px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
@@ -1803,6 +1838,7 @@ button.sa-chg:hover { filter:brightness(1.2); }
     <div id="annual-month-bars"></div>
   </div>
 
+  <div class="jb-par">
   <div id="annual-trabajos-wrap" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:1.5rem;display:none">
     <div class="sec-lbl" style="margin-bottom:1rem">💼 Ingresos por trabajo (acumulado)</div>
     <div id="annual-trabajos-bars"></div>
@@ -1811,6 +1847,7 @@ button.sa-chg:hover { filter:brightness(1.2); }
   <div id="annual-debito-wrap" style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:1.5rem;display:none">
     <div class="sec-lbl" style="margin-bottom:1rem">🏦 Cuentas de débito · saldos actuales</div>
     <div id="annual-debito-bars"></div>
+  </div>
   </div>
 
   <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:1rem;margin-bottom:1.5rem">
@@ -5165,9 +5202,15 @@ function _trPorMes(nombre, year, soloNomina){
 function trToggleMeses(id){ _trOpen[id] = !_trOpen[id]; renderTrabajos(); }
 function trSetYear(id, y){ _trYear[id] = y; _trOpen[id] = true; renderTrabajos(); }
 // Gráfica del trabajo: lo que ganaste cada mes (y el año anterior al lado)
+// Alto de las gráficas según la pantalla: igual en el iPhone, un poco más en el iPad,
+// más en la Mac y en el monitor (sin pasarse de lo que cabe de alto).
+function _altoF(){ const w = window.innerWidth || 1024, h = window.innerHeight || 800;
+  const f = w < 700 ? 1 : w < 1100 ? 1.15 : w < 1600 ? 1.25 : 1.4;
+  return Math.round(Math.min(f, Math.max(1, h / 720)) * 100) / 100; }
+function _altoG(base){ return Math.round(base * _altoF()); }
 function _trGraficaHTML(id, y, meses, prev, hasta, opts){
   const grid = document.getElementById('trabajos-grid'), col = (opts && opts.color) || 'var(--green)';
-  const W = Math.round(Math.max(300, Math.min(1800, ((opts && opts.ancho) || (grid && grid.clientWidth) || 360) - 40))), H = 190, L = 44, R = W - 12, T = 16, B = H - 26;
+  const W = Math.round(Math.max(300, Math.min(1800, ((opts && opts.ancho) || (grid && grid.clientWidth) || 360) - 40))), H = /^tb/.test(id) ? 190 : _altoG(190), L = 44, R = W - 12, T = 16, B = H - 26;
   const vals = meses.slice(0, hasta+1).concat(prev ? prev.slice(0, hasta+1) : []);
   const eje = _grEje(Math.max(1, ...vals) * 1.1, 0);
   const y0 = v => T + (eje.top - v)/(eje.top || 1)*(B - T), x = m => L + 10 + m/Math.max(1, hasta)*(R - L - 20);
@@ -6327,7 +6370,7 @@ function renderCapitalChart(){
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
   const W = canvas.parentElement.clientWidth - 2;
-  const H = 180;
+  const H = _altoG(180); canvas.style.height = H + 'px';
   canvas.width  = W * dpr;
   canvas.height = H * dpr;
   canvas.style.width  = W + 'px';
@@ -6435,8 +6478,8 @@ function renderCapitalChart(){
 
   const tooltip = document.getElementById('capital-tooltip');
   canvas.onmousemove = (e) => {
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left;
+    const rect = canvas.getBoundingClientRect(), z = (rect.width && canvas.clientWidth) ? rect.width / canvas.clientWidth : 1;
+    const mx = (e.clientX - rect.left) / z;
     let closest = null, minDist = 999;
     points.forEach((p,i) => {
       const d = Math.abs(xOf(i) - mx);
@@ -6446,8 +6489,8 @@ function renderCapitalChart(){
       const sign = closest.p.val >= 0 ? '+' : '';
       tooltip.innerHTML = `<span style="color:var(--muted2)">${closest.p.name}</span><br><span style="color:${closest.p.val>=0?'var(--green)':'var(--red)'};font-weight:600">${sign}${fmt(closest.p.val)}</span>`;
       tooltip.style.display = 'block';
-      tooltip.style.left = (e.clientX + 12) + 'px';
-      tooltip.style.top  = (e.clientY - 10) + 'px';
+      tooltip.style.left = (e.clientX / z + 12) + 'px';
+      tooltip.style.top  = (e.clientY / z - 10) + 'px';
     } else {
       tooltip.style.display = 'none';
     }
@@ -8307,6 +8350,42 @@ function _mcLinea(id, W, H, series, hasta, tip, desde0){
   const conCursor = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" onmousemove="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números · haz clic para ver la otra gráfica' : 'Toca para ver la otra gráfica'}</div>`;
 }
+// Entró y salió: dos barras por mes (lo que entró y lo que salió), la línea de lo que
+// ahorraste cada mes encima, y la escala a la izquierda. Pasa el cursor por un mes para
+// ver sus números. Solo lee tus datos.
+function _mcFlujo(W, H, inc, exp, hasta, yr){
+  const L = 40, R = W - 6, Tp = 10, B = H - 20;
+  const net = inc.map((v,m)=> v - exp[m]);
+  const hasta1 = inc.slice(0, hasta + 1), exp1 = exp.slice(0, hasta + 1), net1 = net.slice(0, hasta + 1);
+  const eje = _grEje(Math.max(1, ...hasta1, ...exp1) * 1.06, Math.min(0, ...net1));
+  const y = v => B - (v - eje.bot) / (eje.top - eje.bot) * (B - Tp), Y0 = y(0);
+  const slot = (R - L) / 12, cx = m => L + slot * (m + 0.5), bw = Math.max(3, Math.min(26, slot * 0.24));
+  const enCurso = yr === new Date().getFullYear() && hasta === new Date().getMonth();
+  const barra = (x, v, col, m) => { if(v <= 0) return ''; const top = y(v), h = Math.max(1.5, Y0 - top), r = Math.min(3.5, bw / 2, h);
+    return `<path class="mc-bar" style="animation-delay:${m * 35}ms" d="M${x.toFixed(1)},${Y0.toFixed(1)} V${(Y0 - h + r).toFixed(1)} Q${x.toFixed(1)},${(Y0 - h).toFixed(1)} ${(x + r).toFixed(1)},${(Y0 - h).toFixed(1)} H${(x + bw - r).toFixed(1)} Q${(x + bw).toFixed(1)},${(Y0 - h).toFixed(1)} ${(x + bw).toFixed(1)},${(Y0 - h + r).toFixed(1)} V${Y0.toFixed(1)} Z" fill="url(#mcf-${col})" opacity="${enCurso && m === hasta ? .6 : 1}"/>`; };
+  let svg = `<defs><linearGradient id="mcf-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--green)"/><stop offset="1" stop-color="var(--green)" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="mcf-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--red)"/><stop offset="1" stop-color="var(--red)" stop-opacity=".5"/></linearGradient></defs>`;
+  // Escala y líneas guía
+  eje.ticks.forEach(v=>{ const yy = y(v).toFixed(1);
+    svg += `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--border2)" stroke-width="${v === 0 ? 1 : .6}" ${v === 0 ? '' : 'stroke-dasharray="2 5"'} opacity="${v === 0 ? .9 : .7}"/>
+      <text x="${L - 8}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-family="DM Sans, sans-serif" fill="var(--muted)">${v === 0 ? '0' : (v < 0 ? '−' : '') + _grK(Math.abs(v))}</text>`; });
+  // Columnas (la zona del cursor resalta el mes)
+  for(let m = 0; m < 12; m++){
+    const x0 = cx(m), activo = m <= hasta;
+    const ah = inc[m] > 0 ? Math.round(net[m] / inc[m] * 100) : null;
+    const tip = `<b>${MONTHS[m]}${enCurso && m === hasta ? ' (en curso)' : ''}</b>: entró <b style='color:var(--green)'>${fmt(inc[m])}</b> · salió <b style='color:var(--red)'>${fmt(exp[m])}</b> · ${net[m] >= 0 ? 'ahorraste' : 'gastaste de más'} <b>${fmt(Math.abs(net[m]))}</b>${ah !== null && net[m] >= 0 ? ` (${ah}%)` : ''}`;
+    svg += `<g class="mc-col"${activo ? ` data-tip="${tip}"` : ''}><rect class="mc-hl" x="${(x0 - slot / 2 + 1).toFixed(1)}" y="${Tp - 4}" width="${(slot - 2).toFixed(1)}" height="${(B - Tp + 4).toFixed(1)}" rx="6"/>`;
+    if(activo) svg += barra(x0 - bw - 1, inc[m], 'g', m) + barra(x0 + 1, exp[m], 'r', m);
+    svg += `<text x="${x0.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" fill="${m === hasta ? 'var(--text)' : 'var(--muted)'}" font-weight="${m === hasta ? 600 : 400}" opacity="${m > hasta ? .45 : 1}">${MONTHS[m].slice(0,3)}</text></g>`;
+  }
+  // Lo que ahorraste cada mes (entró menos salió)
+  const P = net1.map((v,m)=>[cx(m), y(v)]);
+  if(P.length >= 2){ let lg = 0; for(let i = 1; i < P.length; i++) lg += Math.hypot(P[i][0] - P[i-1][0], P[i][1] - P[i-1][1]);
+    svg += `<path class="mc-neta" style="--lg:${Math.ceil(lg)}" d="${P.map((p,i)=>(i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--gold2)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".9" pointer-events="none"/>`; }
+  P.forEach(p=> svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--card)" stroke="var(--gold2)" stroke-width="1.6" pointer-events="none"/>`);
+  const conCursor = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lo que entró y salió cada mes" onmousemove="mcTip(event,'es')">${svg}</svg><div class="mc-tip" id="mc-tip-es">${conCursor ? 'Pasa el cursor por un mes para ver sus números · haz clic para ver la otra gráfica' : 'Toca para ver la otra gráfica'}</div>`;
+}
 let _mcGirada = false;   // false = Tu capital · true = Entró y salió
 function mcGirar(){ _mcGirada = !_mcGirada; const f = document.querySelector('#mini-chart .mc-flip'); if(f) f.classList.toggle('girada', _mcGirada); }
 function mcTip(ev, id){ const el = ev.target.closest('[data-tip]'), box = document.getElementById('mc-tip-' + id); if(box && el) box.innerHTML = el.getAttribute('data-tip'); }
@@ -8319,15 +8398,17 @@ function renderMiniChart(){
   // Si está escondida (fuera del inicio) no se dibuja: se dibuja al volver, con su ancho real
   if(!el.clientWidth){ el.dataset.w = '0'; if(!el.innerHTML){ el.classList.add('mc-volteable'); el.innerHTML = '<div class="mc-espera"></div>'; } return; }
   el.dataset.w = String(el.clientWidth);
-  const W = Math.max(260, Math.round(el.clientWidth - 34)), H = 112;
+  const W = Math.max(260, Math.round(el.clientWidth - 34)), H = _altoG(112);
   const cap = T.map(t=>t.end), inc = T.map(t=>t.inc), exp = T.map(t=>t.exp);
   const capCol = cap[hasta] >= T[0].start ? 'var(--green)' : 'var(--red)';
   const g1 = _mcLinea('cap', W, H, [{ v:cap, c:capCol, area:true }], hasta, m=>`${MONTHS[m]}: capital al cierre <b>${fmtSigned(cap[m])}</b>${m > 0 ? ` · ${cap[m] - cap[m-1] >= 0 ? '▲' : '▼'} ${fmt(Math.abs(cap[m] - cap[m-1]))}` : ''}`, false);
-  const g2 = _mcLinea('es', W, H, [{ v:inc, c:'var(--green)' }, { v:exp, c:'var(--red)' }], hasta, m=>`${MONTHS[m]}: entró <b style='color:var(--green)'>${fmt(inc[m])}</b> · salió <b style='color:var(--red)'>${fmt(exp[m])}</b>`, true);
+  const g2 = _mcFlujo(W, H, inc, exp, hasta, yr);
+  const tInc = inc.slice(0, hasta + 1).reduce((a,v)=>a + v, 0), tExp = exp.slice(0, hasta + 1).reduce((a,v)=>a + v, 0);
+  const tAho = tInc > 0 ? Math.round((tInc - tExp) / tInc * 100) : null;
   el.classList.add('mc-volteable');
   el.innerHTML = `<div class="mc-flip${_mcGirada ? ' girada' : ''}" onclick="mcGirar()" title="Toca para ver la otra gráfica"><div class="tb-in">
     <div class="mc-cara mc-una"><span class="tb-giro">↻</span><div class="mc-top"><span class="mc-t">Tu capital · ${yr}</span><span class="mc-v" style="color:${cap[hasta] >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtSigned(cap[hasta])}</span></div>${g1}</div>
-    <div class="mc-cara mc-atras mc-una"><span class="tb-giro">↻</span><div class="mc-top"><span class="mc-t">Entró y salió · ${yr}</span><span class="mc-v" style="font-size:11px;font-weight:500;color:var(--muted2)"><span style="color:var(--green)">━</span> entró &nbsp;<span style="color:var(--red)">━</span> salió</span></div>${g2}</div>
+    <div class="mc-cara mc-atras mc-una"><span class="tb-giro">↻</span><div class="mc-top"><span class="mc-t">Entró y salió · ${yr}</span><span class="mc-ley"><span><i style="background:var(--green)"></i>Entró <b>$${_grK(tInc)}</b></span><span><i style="background:var(--red)"></i>Salió <b>$${_grK(tExp)}</b></span><span><i class="ln" style="background:var(--gold2)"></i>Ahorro${tAho !== null ? ` <b>${tAho}%</b>` : ''}</span></span></div>${g2}</div>
   </div></div>`;
 }
 (function(){
@@ -9113,7 +9194,7 @@ function _grEje(max, min){
   const ticks = []; for(let v=bot; v<=top+1e-9; v+=paso) ticks.push(v);
   return { top, bot, ticks };
 }
-let _grW = 640; const _grH = 260, _grL = 46, _grR = 12, _grT = 14, _grB = 30;   // el ancho se ajusta a la pantalla
+let _grW = 640, _grH = 260; const _grL = 46, _grR = 12, _grT = 14, _grB = 30;   // el ancho se ajusta a la pantalla
 function _grFrame(eje, H, fmtV){
   H = H || _grH; fmtV = fmtV || _grK;
   const y = v => _grT + (eje.top - v) / (eje.top - eje.bot || 1) * (H - _grT - _grB);
@@ -9151,8 +9232,9 @@ function _grCapital(C){
   const P = C.prev ? C.prev.T.slice(0, XM+1) : null;
   const vals = [...t.map(d=>d.end), ini, ...proj.map(d=>d.end), ...(P ? P.map(d=>d.end).concat(P[0].start) : [])];
   // Arriba la línea del capital, en medio los meses y abajo lo que sumó/restó cada mes
-  const H = 312, yMes = 240, yb0 = 268, bh = 36;
-  const eje = _grEje(Math.max(1, ...vals)*1.1, Math.min(0, ...vals)); const f = _grFrame(eje, 222 + _grB);   // 10% de aire arriba para la etiqueta
+  const ext = Math.max(0, _grH - 260);   // más alto en pantallas grandes
+  const H = 312 + ext, yMes = 240 + ext, yb0 = 268 + ext, bh = 36;
+  const eje = _grEje(Math.max(1, ...vals)*1.1, Math.min(0, ...vals)); const f = _grFrame(eje, 222 + ext + _grB);   // 10% de aire arriba para la etiqueta
   const Rx = _grW - _grR - 54;
   const x = m => _grL + 10 + m/XM*(Rx-_grL-10);
   const pts = t.map(d=>[x(d.m), f.y(d.end)]);
@@ -9486,6 +9568,7 @@ function _grCalor(C){
 function renderGraficas(){
   const panel = document.getElementById('panel-graficas'); if(!panel) return;
   _grW = Math.round(Math.max(340, Math.min(1800, (panel.clientWidth || 676) - 36)));
+  _grH = _altoG(260);
   const C = _grCtx();
   const fn = { capital:_grCapital, dona:_grDona, calor:_grCalor, ahorro:_grAhorro, acumulado:_grAcumulado, semana:_grSemana }[_grTipo] || _grCapital;
   let g; try { g = fn(C); } catch(e){ console.error('Gráfica:', e); g = { titulo:'Gráfica', sub:'', svg:'', dice:'No se pudo dibujar esta gráfica.' }; }
@@ -9667,7 +9750,7 @@ const _saludNivel = sc => sc>=80 ? ['Excelente','var(--green)'] : sc>=65 ? ['Bue
 function _saludHistorialHTML(hasta, ancho){
   const pts = []; for(let m=0; m<=hasta; m++){ if(!_grE(data,m).length) continue; pts.push({ m, sc:_saludCalc(m).score }); }
   if(pts.length < 2) return '';
-  const W = Math.round(Math.max(320, Math.min(1800, ancho))), H = 210, L = 34, R = W - 14, T = 12, B = H - 28;
+  const W = Math.round(Math.max(320, Math.min(1800, ancho))), H = _altoG(210), L = 34, R = W - 14, T = 12, B = H - 28;
   const Y0 = Math.max(0, Math.min(40, Math.floor((Math.min(...pts.map(d=>d.sc)) - 10)/10)*10));   // la escala empieza cerca de tu nota más baja
   const y = v => T + (100 - Math.max(v, Y0))/(100 - Y0)*(B - T), x = m => L + 12 + m/Math.max(1, hasta)*(R - L - 24);
   const banda = (a, b, c, op) => `<rect x="${L}" y="${y(b).toFixed(1)}" width="${R-L}" height="${(y(a)-y(b)).toFixed(1)}" fill="${c}" opacity="${op}"/>`;
@@ -9735,6 +9818,7 @@ function renderSalud(){
         <div style="font:700 24px var(--num,'Manrope'),sans-serif;margin-top:2px">${_metaAhorro}% <span style="font:400 13px 'DM Sans',sans-serif;color:var(--muted2)">de lo que gano cada mes</span></div></div>
       <button class="ec-pdf" style="margin-top:0" type="button" onclick="editMetaAhorro()">✏️ Cambiar meta</button>
     </div>
+    <div class="jb-par">
     <div class="gr-card"><h3>Tus 5 indicadores</h3><div class="sub">Toca uno para ver qué significa y cómo mejorarlo</div>
       ${S.ind.map(x=>`<button class="sa-ind" type="button" onclick="this.classList.toggle('open')">
         <span class="dot" style="background:${x.c};color:${x.c}"></span>
@@ -9748,6 +9832,7 @@ function renderSalud(){
       ${S.listaF.length ? `<div class="sa-src">${S.listaF.map(([f,v],i)=>`<i style="width:${(v/S.sumInc*100).toFixed(2)}%;background:${colsF[i%colsF.length]}" title="${esc(f)}"></i>`).join('')}</div>
       ${S.listaF.map(([f,v],i)=>`<div class="sa-row"><span><span style="color:${colsF[i%colsF.length]}">●</span> ${esc(f)}</span><span class="num" style="font-variant-numeric:tabular-nums">${fmt(v)} · <b>${(v/S.sumInc*100).toFixed(1)}%</b></span></div>`).join('')}
       <div class="sa-sub" style="margin-top:10px">Índice de concentración: <b style="color:var(--text)">${Math.round(S.hhi).toLocaleString('en-US')}</b> de 10,000. Más de 2,500 se considera concentrado: si esa fuente falla, tus ingresos caen de golpe.</div>` : '<div class="gr-empty">Todavía no hay ingresos.</div>'}
+    </div>
     </div>
     ${peores.length ? `<div class="gr-card"><h3>Qué hacer para subir tu nota</h3>${peores.map((x,i)=>`<div class="sa-tip"><i>${i+1}</i><span><b>${x.n}:</b> ${x.tip}</span></div>`).join('')}</div>` : ''}`;
 }
@@ -10150,8 +10235,10 @@ function renderGastos(){
     ${_gaAnioHTML(yr, hasta, panel)}
     <div class="ec-months">${conGastos.slice().reverse().map(m=>`<button type="button" class="ec-m${m === D.m ? ' on' : ''}" onclick="gaSetMes(${m})">${MONTHS[m]}${(yr === CURRENT_YEAR && m === new Date().getMonth()) ? ' · en curso' : ''}</button>`).join('')}</div>
     ${kpis}${nota}
+    <div class="jb-par">
     <div class="gr-card"><h3>En qué gastas más</h3><div class="sub">${nomMes} ${yr} · toca una categoría para compararla con ${nomPrev}</div>${filasCat}</div>
     <div class="gr-card"><h3>Los gastos más grandes</h3><div class="sub">Los ${grandes.length === 1 ? 'movimiento más alto' : grandes.length + ' movimientos más altos'} de ${nomMes.toLowerCase()}</div>${grandes.map((e,i)=>_gaMovHTML(e, i, true)).join('')}</div>
+    </div>
     <div class="gr-card"><h3>Mes a mes</h3><div class="sub">Lo que gastaste cada mes de ${yr} · toca un mes para verlo</div>${filasMes}</div>`;
 }
 // Tus gastos del año: total, promedio, mes más caro y la gráfica mes a mes (con el año anterior punteado)
@@ -11122,6 +11209,24 @@ function menuFondo(){ const op = document.getElementById('fondo-opciones'); if(o
 function elegirFondo(k){ try { localStorage.setItem(LS_FONDO, k); } catch(e){} _fondoAplicar(); }
 function toggleNubes(){ try { localStorage.setItem(LS_NUBES, _nubesMueven() ? 'off' : 'on'); } catch(e){} _fondoAplicar(); }
 _fondoAplicar();
+
+// ═════════════════════════════════════════════════════════════════════════
+// LA APP SE AJUSTA A LA PANTALLA (dic 2026): si cambias el tamaño de la ventana
+// o la pasas de la MacBook al monitor, la sección que tienes abierta se vuelve a
+// dibujar con el ancho y el alto nuevos. Solo dibuja; no guarda nada.
+// ═════════════════════════════════════════════════════════════════════════
+(function(){
+  let t = null, w0 = window.innerWidth, f0 = _altoF();
+  window.addEventListener('resize', ()=>{ clearTimeout(t); t = setTimeout(()=>{
+    const w = window.innerWidth, f = _altoF();
+    if(Math.abs(w - w0) < 30 && f === f0) return;
+    w0 = w; f0 = f;
+    const abierta = id => { const p = document.getElementById(id); return !!(p && p.offsetParent !== null); };
+    const fns = [['panel-graficas', 'renderGraficas'], ['panel-salud', 'renderSalud'], ['panel-trabajos', 'renderTrabajos'], ['panel-gastos', 'renderGastos'], ['panel-annual', 'renderCapitalChart']];
+    fns.forEach(([id, fn])=>{ if(abierta(id) && typeof window[fn] === 'function'){ try { window[fn](); } catch(e){} } });
+    const mc = document.getElementById('mini-chart'); if(mc && mc.offsetParent !== null){ try { renderMiniChart(); } catch(e){} }
+  }, 250); });
+})();
 </script>
 </body>
 </html>
