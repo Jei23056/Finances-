@@ -10736,9 +10736,10 @@ function papeleraBorrar(i){
 })();
 
 // ═════════════════════════════════════════════════════════════════════════
-// SONIDO AL ANOTAR (nov 2026) — "cha-ching" al anotar un ingreso y un sonido
-// suave al anotar un gasto. Lo genera el propio aparato (sin archivos). Se
-// apaga y prende con el botón 🔊 de arriba; se recuerda en cada aparato.
+// SONIDO AL ANOTAR (nov 2026) — al anotar un ingreso suena sonidos/cash.mp3 y
+// al anotar un gasto, sonidos/knife.mp3 (los audios que eligió Jeiron). Si un
+// audio no carga, suena uno generado por el propio aparato. Se apaga y prende
+// con el botón 🔊 de arriba; se recuerda en cada aparato.
 // ═════════════════════════════════════════════════════════════════════════
 const LS_SONIDO = 'jb_sonido';
 let _audioCtx = null;
@@ -10752,7 +10753,22 @@ function _tono(c, frec, t0, dur, vol, tipo, hasta){
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
   o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02);
 }
+const SONIDO_ARCHIVO = { income: 'sonidos/cash.mp3', expense: 'sonidos/knife.mp3' };
+const _sonidoBytes = {}, _sonidoBuf = {};
+// Se descargan al abrir la app (son pequeños) para que suenen al instante
+Object.keys(SONIDO_ARCHIVO).forEach(k=>{ try { fetch(SONIDO_ARCHIVO[k]).then(r=> r.ok ? r.arrayBuffer() : null).then(b=>{ if(b) _sonidoBytes[k] = b; }).catch(()=>{}); } catch(e){} });
 function _sonar(tipo){
+  if(!_sonidoOn()) return; const c = _ctx(); if(!c) return;
+  const k = tipo === 'income' ? 'income' : 'expense';
+  const tocar = buf => { try { const src = c.createBufferSource(); src.buffer = buf; src.connect(c.destination); src.start(); } catch(e){ _sonarGenerado(tipo); } };
+  if(_sonidoBuf[k]) return tocar(_sonidoBuf[k]);
+  const bytes = _sonidoBytes[k];
+  if(bytes){ _sonidoBytes[k] = null;
+    try { c.decodeAudioData(bytes, buf=>{ _sonidoBuf[k] = buf; tocar(buf); }, ()=>_sonarGenerado(tipo)); return; } catch(e){} }
+  _sonarGenerado(tipo);
+}
+// El sonido generado, por si el audio no cargó (sin internet la primera vez, etc.)
+function _sonarGenerado(tipo){
   if(!_sonidoOn()) return; const c = _ctx(); if(!c) return; const t = c.currentTime + 0.01;
   if(tipo === 'income'){
     // "cha": un golpecito de ruido corto · "ching": dos campanitas
