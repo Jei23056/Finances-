@@ -8427,8 +8427,7 @@ function _mcCapital(id, W, H, S){
   for(let i = 0; i < N; i++){
     const xi = x(i), activo = i < A;
     let g = '';
-    if(activo){ const dif = pts[i].end - (i ? pts[i - 1].end : pts[i].start);
-      const tip = `<b>${_mcNombre(pts[i], pts)}</b>: capital al cierre <b>${fmtSigned(pts[i].end)}</b> · <span style='color:${dif >= 0 ? 'var(--green)' : 'var(--red)'}'>${dif >= 0 ? '▲' : '▼'} ${fmt(Math.abs(dif))}</span>`;
+    if(activo){ const tip = `<b>${_mcNombre(pts[i], pts)}</b>: capital al cierre <b>${fmtSigned(pts[i].end)}</b>`;
       g += `<g class="mc-col" data-tip="${tip}"><rect x="${(xi - paso / 2).toFixed(1)}" y="0" width="${paso.toFixed(1)}" height="${B}" fill="transparent"/>
         <line class="mc-guia" x1="${xi.toFixed(1)}" x2="${xi.toFixed(1)}" y1="${Tp - 4}" y2="${B}"/><circle class="mc-punto" cx="${xi.toFixed(1)}" cy="${P[i][1].toFixed(1)}" r="4" fill="${col(i)}" stroke="var(--card)" stroke-width="2"/></g>`; }
     if(et[i]) g += `<text x="${xi.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" fill="${i === A - 1 ? 'var(--text)' : 'var(--muted)'}" font-weight="${i === A - 1 ? 600 : 400}" opacity="${activo ? 1 : .45}" pointer-events="none">${et[i]}</text>`;
