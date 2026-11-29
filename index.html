@@ -8436,7 +8436,7 @@ function _mcCapital(id, W, H, S){
   const u = P[P.length - 1];
   svg += `<circle class="mc-cap-fin" cx="${u[0].toFixed(1)}" cy="${u[1].toFixed(1)}" r="4" fill="${col(A - 1)}" stroke="var(--card)" stroke-width="2" pointer-events="none"/>`;
   const conCursor = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tu capital al cierre de cada mes" onmousemove="mcTip(event,'${id}')" onclick="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números' + (id === 'cap' ? ' · haz clic para ver la otra gráfica' : '') : (id === 'cap' ? 'Toca para ver la otra gráfica' : 'Toca un mes para ver sus números')}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tu capital al cierre de cada mes" onmousemove="mcTip(event,'${id}')" onclick="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números' + (id === 'cap' ? ' · haz clic para ver la otra gráfica' : '') : (id === 'cap' ? 'Toca para girar · toca dos veces un mes para ver sus números' : 'Toca un mes para ver sus números')}</div>`;
 }
 // Entró y salió: dos barras por mes (lo que entró y lo que salió), la línea de lo que
 // ahorraste cada mes encima, y la escala a la izquierda. Solo lee tus datos.
@@ -8470,7 +8470,7 @@ function _mcFlujo(id, W, H, S){
     svg += `<path class="mc-neta" style="--lg:${Math.ceil(lg)}" d="${P.map((q, k)=>(k ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--gold2)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".9" pointer-events="none"/>`; }
   P.forEach(q=> svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.6" fill="var(--card)" stroke="var(--gold2)" stroke-width="1.6" pointer-events="none"/>`);
   const conCursor = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lo que entró y salió cada mes" onmousemove="mcTip(event,'${id}')" onclick="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números' + (id === 'es' ? ' · haz clic para ver la otra gráfica' : '') : (id === 'es' ? 'Toca para ver la otra gráfica' : 'Toca un mes para ver sus números')}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lo que entró y salió cada mes" onmousemove="mcTip(event,'${id}')" onclick="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números' + (id === 'es' ? ' · haz clic para ver la otra gráfica' : '') : (id === 'es' ? 'Toca para girar · toca dos veces un mes para ver sus números' : 'Toca un mes para ver sus números')}</div>`;
 }
 // Título y número (o leyenda) de cada gráfica
 function _mcCabeza(tipo, S){
@@ -8494,6 +8494,13 @@ function _mcContar(n){
 var _mcGirada = false;   // false = Tu capital · true = Entró y salió
 function mcGirar(){ _mcGirada = !_mcGirada; const f = document.querySelector('#mini-chart .mc-flip'); if(!f) return; f.classList.toggle('girada', _mcGirada);
   if(!_mcGirada){ f.classList.remove('mc-anim'); void f.offsetWidth; f.classList.add('mc-anim'); _mcContar(f.querySelector('.mc-cara .mc-num')); } }
+// iPhone y iPad (sin cursor): un toque gira la gráfica; dos toques en un mes enseñan sus números
+var _mcTimer = null;
+function mcToque(ev){
+  if(window.matchMedia && window.matchMedia('(hover: hover)').matches){ mcGirar(); return; }
+  if(_mcTimer){ clearTimeout(_mcTimer); _mcTimer = null; mcTip(ev, _mcGirada ? 'es' : 'cap'); return; }
+  _mcTimer = setTimeout(()=>{ _mcTimer = null; mcGirar(); }, 280);
+}
 function mcTip(ev, id){ const el = ev.target.closest('[data-tip]'), box = document.getElementById('mc-tip-' + id); if(box && el) box.innerHTML = el.getAttribute('data-tip'); }
 function renderMiniChart(){
   const el = document.getElementById('mini-chart'); if(!el) return;
@@ -8507,7 +8514,7 @@ function renderMiniChart(){
   const anim = _mcAnimar; _mcAnimar = false;
   el.classList.add('mc-volteable');
   el.innerHTML = `<div class="mc-barra">${_mcRangosHTML()}<button type="button" class="mc-grande-btn" onclick="mcGrande()" title="Ver en grande">⤢<span> Ver en grande</span></button></div>
-  <div class="mc-flip${_mcGirada ? ' girada' : ''}${anim ? ' mc-anim' : ''}" onclick="mcGirar()" title="Toca para ver la otra gráfica"><div class="tb-in">
+  <div class="mc-flip${_mcGirada ? ' girada' : ''}${anim ? ' mc-anim' : ''}" onclick="mcToque(event)" title="Toca para ver la otra gráfica"><div class="tb-in">
     <div class="mc-cara mc-una"><span class="tb-giro">↻</span>${_mcCabeza('cap', S)}${g1}</div>
     <div class="mc-cara mc-atras mc-una"><span class="tb-giro">↻</span>${_mcCabeza('es', S)}${g2}</div>
   </div></div>`;
