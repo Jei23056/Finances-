@@ -1656,6 +1656,48 @@ button.sa-chg:hover { filter:brightness(1.2); }
 .sa-por .f:first-of-type { border-top:none; }
 .sa-por .f b { color:var(--text); font-weight:600; }
 .sa-por .f span:last-child { white-space:nowrap; font-weight:700; font-variant-numeric:tabular-nums; }
+/* ═══ Gráficas del inicio: periodo, ver en grande y animación ═══ */
+.mc-barra { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+.mc-rangos { display:inline-flex; background:var(--surf); border:1px solid var(--border); border-radius:999px; padding:3px; gap:2px; }
+.mc-rangos button { border:none; background:transparent; color:var(--muted2); font:500 12px 'DM Sans',sans-serif; padding:6px 12px; border-radius:999px; cursor:pointer; transition:background .15s, color .15s; white-space:nowrap; }
+.mc-rangos button.on { background:var(--card2); color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.35); }
+.mc-rangos button:hover:not(.on) { color:var(--text); }
+.mc-grande-btn, .mcg-btn { border:1px solid var(--border2); background:var(--surf); color:var(--muted2); font:500 12px 'DM Sans',sans-serif; padding:7px 12px; border-radius:999px; cursor:pointer; white-space:nowrap; }
+.mc-grande-btn:hover, .mcg-btn:hover { color:var(--text); border-color:var(--muted); }
+@media (max-width:420px){ .mc-rangos button { padding:6px 10px; } .mc-grande-btn span { display:none; } }
+.mc-guia { stroke:var(--border2); stroke-dasharray:3 4; opacity:0; transition:opacity .15s; }
+.mc-col .mc-punto { opacity:0; transition:opacity .15s; }
+.mc-col:hover .mc-guia, .mc-col:hover .mc-punto { opacity:1; }
+@keyframes mcDibuja { from { stroke-dashoffset:1; } to { stroke-dashoffset:0; } }
+@keyframes mcAparece { from { opacity:0; } to { opacity:1; } }
+@keyframes mcPop { 0% { transform:scale(0); } 70% { transform:scale(1.35); } 100% { transform:scale(1); } }
+.mc-flip.mc-anim:not(.girada) .mc-cap-l, .mcg.mc-anim .mc-cap-l { stroke-dasharray:1 1; animation:mcDibuja 1.2s cubic-bezier(.4,0,.2,1) .15s both; }
+.mc-flip.mc-anim:not(.girada) .mc-cap-a, .mcg.mc-anim .mc-cap-a { animation:mcAparece .8s ease-out .75s both; }
+.mc-flip.mc-anim:not(.girada) .mc-cap-fin, .mcg.mc-anim .mc-cap-fin { transform-box:fill-box; transform-origin:center; animation:mcPop .45s ease-out 1.25s both; }
+.mcg.mc-anim .mc-bar { transform-box:fill-box; transform-origin:50% 100%; animation:mcSube .7s cubic-bezier(.2,.9,.25,1) both; }
+.mcg.mc-anim .mc-neta { stroke-dasharray:var(--lg); animation:mcLinea .9s .35s ease-out both; }
+@media (prefers-reduced-motion: reduce){ .mc-cap-l, .mc-cap-a, .mc-cap-fin, .mcg .mc-bar, .mcg .mc-neta { animation:none !important; } }
+/* Ver en grande */
+.mcg { position:fixed; inset:0; z-index:9000; display:flex; background:rgba(3,8,20,0.82); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+  padding:max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); animation:mcAparece .2s ease-out; }
+.mcg[hidden] { display:none; }
+.mcg-in { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--card); border:1px solid var(--border2); border-radius:calc(var(--r) + 4px); padding:18px 22px 14px; box-shadow:0 30px 80px -20px rgba(0,0,0,.8); }
+.mcg-top { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.mcg-x { margin-left:auto; width:38px; height:38px; border-radius:50%; border:1px solid var(--border2); background:var(--surf); color:var(--text); font-size:16px; cursor:pointer; flex-shrink:0; }
+.mcg-x:hover { background:var(--card2); }
+.mcg-tit { font:600 15px 'DM Sans',sans-serif; color:var(--text); }
+.mcg-cab { margin:14px 0 8px; }
+.mcg-cab .mc-top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+.mcg-cab .mc-t { font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); }
+.mcg-cab .mc-v { font:700 26px var(--num,'Manrope'),'DM Sans',sans-serif; font-variant-numeric:tabular-nums; }
+.mcg-cab .mcg-t { font:600 16px 'DM Sans',sans-serif; color:var(--text); }
+.mcg-cab .mcg-s { font-size:12px; color:var(--muted2); margin:2px 0 10px; }
+.mcg-graf { flex:1; min-height:0; display:flex; flex-direction:column; }
+.mcg-graf svg { display:block; width:100%; height:auto; }
+.mcg-graf .mc-tip, .mcg-graf .gr-tip { font-size:13px; min-height:20px; margin-top:6px; }
+html.mcg-abierto, html.mcg-abierto body { overflow:hidden; }
+@media (min-width:700px){ .mcg-graf svg[aria-label^="Tu capital"] text, .mcg-graf svg[aria-label^="Lo que entró"] text { font-size:12.5px; } }
+.mcg-graf .mc-cap-l { stroke-width:3.2; }
 </style>
 </head>
 <body>
@@ -8330,87 +8372,194 @@ function editCardExpiry(idx){
 // 51 · Inicio (dic 2026): dos gráficas pequeñas en lugar de las barras de mes a mes:
 //      tu capital al cierre de cada mes, y lo que entró y salió (dos líneas).
 //      Al tocar un mes te dice sus números. Solo lee tus datos.
-function _mcLinea(id, W, H, series, hasta, tip, desde0){
-  const L = 6, R = W - 6, Tp = 8, B = H - 20;
-  const vals = []; series.forEach(sr=> sr.v.slice(0, hasta + 1).forEach(v=>vals.push(v)));
-  let mn = Math.min(...vals), mx = Math.max(...vals);
-  if(desde0) mn = Math.min(0, mn);
-  if(mx === mn){ mx = mn + 1; }
-  const pad = (mx - mn) * 0.12; if(!desde0) mn -= pad; mx += pad;
-  const x = m => L + 4 + m * (R - L - 8) / 11, y = v => B - (v - mn) / (mx - mn) * (B - Tp);
-  let svg = '';
+// Periodo de las dos gráficas del inicio (se recuerda en cada aparato)
+const MC_RANGOS = [['3','3 meses'], ['6','6 meses'], ['anio','Año'], ['todo','Todo']];
+var _mcRango = (function(){ try { const r = localStorage.getItem('jb_mc_rango'); return MC_RANGOS.some(x=>x[0] === r) ? r : 'anio'; } catch(e){ return 'anio'; } })();
+var _mcAnimar = true;   // la línea se dibuja y el número cuenta al abrir la app, al cambiar el periodo y al volver a esta cara
+// Los meses que se dibujan: el año (con los meses que faltan en gris), los últimos 3 o 6
+// meses (cruzando al año anterior si hace falta) o todo desde tu primer mes con movimientos.
+function _mcSerie(rango){
+  const yr = (typeof _curDataYear === 'function') ? _curDataYear() : CURRENT_YEAR;
+  const hoyY = new Date().getFullYear(), hasta = (yr === hoyY) ? new Date().getMonth() : 11;
+  if(rango === 'anio'){ const T = _grTotales(data); return { pts: T.map(t=>Object.assign({ y:yr }, t)), A: hasta + 1, enCurso: yr === hoyY, nombre: String(yr) }; }
+  let n = rango === '3' ? 3 : rango === '6' ? 6 : 0;
+  if(!n){ const f = _grFuentes(); let y0 = yr, m0 = 0;
+    const anios = Object.keys(f).map(Number).filter(y=> y <= yr && _grTieneDatos(f[y])).sort((x,z)=>x - z);
+    if(anios.length){ y0 = anios[0]; for(let m = 0; m < 12; m++){ if(_grE(f[y0], m).length){ m0 = m; break; } } }
+    n = Math.max(1, (yr - y0) * 12 + hasta - m0 + 1); }
+  const pts = _ventana(yr, hasta, n).map(x=>Object.assign({ y:x.y }, x.t));
+  const nombre = rango === 'todo' ? (pts.length ? `desde ${MONTHS[pts[0].m].toLowerCase()} ${pts[0].y}` : String(yr)) : `últimos ${pts.length} meses`;
+  return { pts, A: pts.length, enCurso: yr === hoyY, nombre };
+}
+// Nombre de cada mes abajo; con muchos meses se salta algunos (enero siempre sale, con su año)
+function _mcEtiquetas(pts){
+  const N = pts.length, cruza = N > 0 && pts[0].y !== pts[N - 1].y;
+  const cada = N <= 14 ? 1 : [2, 3, 4, 6, 12].find(k=> N / k <= 12) || 12;
+  return pts.map(p=>{ if(p.m % cada) return '';
+    const c = MONTHS[p.m].slice(0, 3); return (cruza && p.m === 0) ? `${c} ’${String(p.y).slice(2)}` : c; });
+}
+const _mcNombre = (p, pts) => MONTHS[p.m] + ((pts.length && pts[0].y !== pts[pts.length - 1].y) ? ' ' + p.y : '');
+// Tu capital: la línea se pinta verde donde subió y roja donde bajó
+function _mcCapital(id, W, H, S){
+  const pts = S.pts, N = pts.length, A = Math.min(S.A, N), et = _mcEtiquetas(pts);
+  const L = 6, R = W - 6, Tp = 12, B = H - 20;
+  const v = pts.slice(0, A).map(p=>p.end);
+  let mn = Math.min(...v), mx = Math.max(...v); if(mx === mn){ mx += 1; mn -= 1; }
+  const pad = (mx - mn) * 0.14; mn -= pad; mx += pad;
+  const x = i => N === 1 ? (L + R) / 2 : L + 6 + i * (R - L - 12) / (N - 1);
+  const y = val => B - (val - mn) / (mx - mn) * (B - Tp);
+  const P = v.map((val, i)=>[x(i), y(val)]);
+  const sube = i => i === 0 ? pts[0].end >= pts[0].start : pts[i].end >= pts[i - 1].end;
+  const col = i => sube(i) ? 'var(--green)' : 'var(--red)';
+  const x0 = P[0][0], x1 = P[P.length - 1][0], ancho = Math.max(1, x1 - x0);
+  let stops = '';
+  if(P.length >= 2){ for(let k = 0; k < P.length - 1; k++){ const c = col(k + 1), o1 = ((P[k][0] - x0) / ancho * 100).toFixed(2), o2 = ((P[k + 1][0] - x0) / ancho * 100).toFixed(2); stops += `<stop offset="${o1}%" stop-color="${c}"/><stop offset="${o2}%" stop-color="${c}"/>`; } }
+  else stops = `<stop offset="0" stop-color="${col(0)}"/><stop offset="1" stop-color="${col(0)}"/>`;
+  let svg = `<defs><linearGradient id="${id}-h" gradientUnits="userSpaceOnUse" x1="${x0.toFixed(1)}" y1="0" x2="${(x0 + ancho).toFixed(1)}" y2="0">${stops}</linearGradient>
+    <linearGradient id="${id}-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <mask id="${id}-m" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect x="0" y="${Tp - 6}" width="${W}" height="${B - Tp + 6}" fill="url(#${id}-v)"/></mask></defs>`;
   if(mn < 0 && mx > 0) svg += `<line x1="${L}" x2="${R}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="var(--border2)" stroke-dasharray="3 4"/>`;
-  series.forEach((sr, k)=>{ const P = sr.v.slice(0, hasta + 1).map((v,m)=>[x(m), y(v)]); if(!P.length) return;
-    if(sr.area && P.length >= 2) svg += `<defs><linearGradient id="mcg${id}${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${sr.c}" stop-opacity="0.28"/><stop offset="1" stop-color="${sr.c}" stop-opacity="0"/></linearGradient></defs><path d="${_grCurva(P)} L${P[P.length-1][0].toFixed(1)},${B} L${P[0][0].toFixed(1)},${B}Z" fill="url(#mcg${id}${k})"/>`;
-    if(P.length >= 2) svg += `<path d="${_grCurva(P)}" fill="none" stroke="${sr.c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
-    const u = P[P.length - 1]; svg += `<circle cx="${u[0].toFixed(1)}" cy="${u[1].toFixed(1)}" r="3.6" fill="${sr.c}" stroke="var(--card)" stroke-width="2"/>`; });
-  for(let m = 0; m < 12; m++) svg += `<text x="${x(m).toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" fill="${m === hasta ? 'var(--text)' : 'var(--muted)'}" font-weight="${m === hasta ? 600 : 400}" opacity="${m > hasta ? .45 : 1}">${MONTHS[m].slice(0,3)}</text>`;
-  const slot = (R - L) / 12;
-  for(let m = 0; m <= hasta; m++) svg += `<rect data-tip="${tip(m)}" x="${(x(m) - slot/2).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${B}" fill="transparent"/>`;
+  if(P.length >= 2){ const d = _grCurva(P);
+    svg += `<path class="mc-cap-a" d="${d} L${x1.toFixed(1)},${B} L${x0.toFixed(1)},${B} Z" fill="url(#${id}-h)" mask="url(#${id}-m)"/>`;
+    svg += `<path class="mc-cap-l" pathLength="1" d="${d}" fill="none" stroke="url(#${id}-h)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`; }
+  // Columnas: al pasar el cursor sale una raya y el punto del mes
+  const paso = N === 1 ? (R - L) : (R - L - 12) / (N - 1);
+  for(let i = 0; i < N; i++){
+    const xi = x(i), activo = i < A;
+    let g = '';
+    if(activo){ const dif = pts[i].end - (i ? pts[i - 1].end : pts[i].start);
+      const tip = `<b>${_mcNombre(pts[i], pts)}</b>: capital al cierre <b>${fmtSigned(pts[i].end)}</b> · <span style='color:${dif >= 0 ? 'var(--green)' : 'var(--red)'}'>${dif >= 0 ? '▲' : '▼'} ${fmt(Math.abs(dif))}</span>`;
+      g += `<g class="mc-col" data-tip="${tip}"><rect x="${(xi - paso / 2).toFixed(1)}" y="0" width="${paso.toFixed(1)}" height="${B}" fill="transparent"/>
+        <line class="mc-guia" x1="${xi.toFixed(1)}" x2="${xi.toFixed(1)}" y1="${Tp - 4}" y2="${B}"/><circle class="mc-punto" cx="${xi.toFixed(1)}" cy="${P[i][1].toFixed(1)}" r="4" fill="${col(i)}" stroke="var(--card)" stroke-width="2"/></g>`; }
+    if(et[i]) g += `<text x="${xi.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" fill="${i === A - 1 ? 'var(--text)' : 'var(--muted)'}" font-weight="${i === A - 1 ? 600 : 400}" opacity="${activo ? 1 : .45}" pointer-events="none">${et[i]}</text>`;
+    svg += g;
+  }
+  const u = P[P.length - 1];
+  svg += `<circle class="mc-cap-fin" cx="${u[0].toFixed(1)}" cy="${u[1].toFixed(1)}" r="4" fill="${col(A - 1)}" stroke="var(--card)" stroke-width="2" pointer-events="none"/>`;
   const conCursor = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" onmousemove="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números · haz clic para ver la otra gráfica' : 'Toca para ver la otra gráfica'}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tu capital al cierre de cada mes" onmousemove="mcTip(event,'${id}')" onclick="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números' + (id === 'cap' ? ' · haz clic para ver la otra gráfica' : '') : (id === 'cap' ? 'Toca para ver la otra gráfica' : 'Toca un mes para ver sus números')}</div>`;
 }
 // Entró y salió: dos barras por mes (lo que entró y lo que salió), la línea de lo que
-// ahorraste cada mes encima, y la escala a la izquierda. Pasa el cursor por un mes para
-// ver sus números. Solo lee tus datos.
-function _mcFlujo(W, H, inc, exp, hasta, yr){
+// ahorraste cada mes encima, y la escala a la izquierda. Solo lee tus datos.
+function _mcFlujo(id, W, H, S){
+  const pts = S.pts, N = pts.length, A = Math.min(S.A, N), et = _mcEtiquetas(pts);
   const L = 40, R = W - 6, Tp = 10, B = H - 20;
-  const net = inc.map((v,m)=> v - exp[m]);
-  const hasta1 = inc.slice(0, hasta + 1), exp1 = exp.slice(0, hasta + 1), net1 = net.slice(0, hasta + 1);
-  const eje = _grEje(Math.max(1, ...hasta1, ...exp1) * 1.06, Math.min(0, ...net1));
+  const inc = pts.map(p=>p.inc), exp = pts.map(p=>p.exp), net = pts.map(p=>p.inc - p.exp);
+  const inc1 = inc.slice(0, A), exp1 = exp.slice(0, A), net1 = net.slice(0, A);
+  const eje = _grEje(Math.max(1, ...inc1, ...exp1) * 1.06, Math.min(0, ...net1));
   const y = v => B - (v - eje.bot) / (eje.top - eje.bot) * (B - Tp), Y0 = y(0);
-  const slot = (R - L) / 12, cx = m => L + slot * (m + 0.5), bw = Math.max(3, Math.min(26, slot * 0.24));
-  const enCurso = yr === new Date().getFullYear() && hasta === new Date().getMonth();
-  const barra = (x, v, col, m) => { if(v <= 0) return ''; const top = y(v), h = Math.max(1.5, Y0 - top), r = Math.min(3.5, bw / 2, h);
-    return `<path class="mc-bar" style="animation-delay:${m * 35}ms" d="M${x.toFixed(1)},${Y0.toFixed(1)} V${(Y0 - h + r).toFixed(1)} Q${x.toFixed(1)},${(Y0 - h).toFixed(1)} ${(x + r).toFixed(1)},${(Y0 - h).toFixed(1)} H${(x + bw - r).toFixed(1)} Q${(x + bw).toFixed(1)},${(Y0 - h).toFixed(1)} ${(x + bw).toFixed(1)},${(Y0 - h + r).toFixed(1)} V${Y0.toFixed(1)} Z" fill="url(#mcf-${col})" opacity="${enCurso && m === hasta ? .6 : 1}"/>`; };
-  let svg = `<defs><linearGradient id="mcf-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--green)"/><stop offset="1" stop-color="var(--green)" stop-opacity=".5"/></linearGradient>
-    <linearGradient id="mcf-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--red)"/><stop offset="1" stop-color="var(--red)" stop-opacity=".5"/></linearGradient></defs>`;
-  // Escala y líneas guía
+  const slot = (R - L) / N, cx = i => L + slot * (i + 0.5), bw = Math.max(3, Math.min(26, slot * 0.24));
+  const enCurso = i => S.enCurso && i === A - 1;
+  const barra = (x, v, col, i) => { if(v <= 0) return ''; const top = y(v), h = Math.max(1.5, Y0 - top), r = Math.min(3.5, bw / 2, h);
+    return `<path class="mc-bar" style="animation-delay:${Math.round(i * 420 / N)}ms" d="M${x.toFixed(1)},${Y0.toFixed(1)} V${(Y0 - h + r).toFixed(1)} Q${x.toFixed(1)},${(Y0 - h).toFixed(1)} ${(x + r).toFixed(1)},${(Y0 - h).toFixed(1)} H${(x + bw - r).toFixed(1)} Q${(x + bw).toFixed(1)},${(Y0 - h).toFixed(1)} ${(x + bw).toFixed(1)},${(Y0 - h + r).toFixed(1)} V${Y0.toFixed(1)} Z" fill="url(#${id}-${col})" opacity="${enCurso(i) ? .6 : 1}"/>`; };
+  let svg = `<defs><linearGradient id="${id}-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--green)"/><stop offset="1" stop-color="var(--green)" stop-opacity=".5"/></linearGradient>
+    <linearGradient id="${id}-r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--red)"/><stop offset="1" stop-color="var(--red)" stop-opacity=".5"/></linearGradient></defs>`;
   eje.ticks.forEach(v=>{ const yy = y(v).toFixed(1);
     svg += `<line x1="${L}" x2="${R}" y1="${yy}" y2="${yy}" stroke="var(--border2)" stroke-width="${v === 0 ? 1 : .6}" ${v === 0 ? '' : 'stroke-dasharray="2 5"'} opacity="${v === 0 ? .9 : .7}"/>
       <text x="${L - 8}" y="${(+yy + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-family="DM Sans, sans-serif" fill="var(--muted)">${v === 0 ? '0' : (v < 0 ? '−' : '') + _grK(Math.abs(v))}</text>`; });
-  // Columnas (la zona del cursor resalta el mes)
-  for(let m = 0; m < 12; m++){
-    const x0 = cx(m), activo = m <= hasta;
-    const ah = inc[m] > 0 ? Math.round(net[m] / inc[m] * 100) : null;
-    const tip = `<b>${MONTHS[m]}${enCurso && m === hasta ? ' (en curso)' : ''}</b>: entró <b style='color:var(--green)'>${fmt(inc[m])}</b> · salió <b style='color:var(--red)'>${fmt(exp[m])}</b> · ${net[m] >= 0 ? 'ahorraste' : 'gastaste de más'} <b>${fmt(Math.abs(net[m]))}</b>${ah !== null && net[m] >= 0 ? ` (${ah}%)` : ''}`;
-    svg += `<g class="mc-col"${activo ? ` data-tip="${tip}"` : ''}><rect class="mc-hl" x="${(x0 - slot / 2 + 1).toFixed(1)}" y="${Tp - 4}" width="${(slot - 2).toFixed(1)}" height="${(B - Tp + 4).toFixed(1)}" rx="6"/>`;
-    if(activo) svg += barra(x0 - bw - 1, inc[m], 'g', m) + barra(x0 + 1, exp[m], 'r', m);
-    svg += `<text x="${x0.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" fill="${m === hasta ? 'var(--text)' : 'var(--muted)'}" font-weight="${m === hasta ? 600 : 400}" opacity="${m > hasta ? .45 : 1}">${MONTHS[m].slice(0,3)}</text></g>`;
+  for(let i = 0; i < N; i++){
+    const x0 = cx(i), activo = i < A;
+    const ah = inc[i] > 0 ? Math.round(net[i] / inc[i] * 100) : null;
+    const tip = `<b>${_mcNombre(pts[i], pts)}${enCurso(i) ? ' (en curso)' : ''}</b>: entró <b style='color:var(--green)'>${fmt(inc[i])}</b> · salió <b style='color:var(--red)'>${fmt(exp[i])}</b> · ${net[i] >= 0 ? 'ahorraste' : 'gastaste de más'} <b>${fmt(Math.abs(net[i]))}</b>${ah !== null && net[i] >= 0 ? ` (${ah}%)` : ''}`;
+    svg += `<g class="mc-col"${activo ? ` data-tip="${tip}"` : ''}><rect class="mc-hl" x="${(x0 - slot / 2 + 1).toFixed(1)}" y="${Tp - 4}" width="${Math.max(1, slot - 2).toFixed(1)}" height="${(B - Tp + 4).toFixed(1)}" rx="6"/>`;
+    if(activo) svg += barra(x0 - bw - 1, inc[i], 'g', i) + barra(x0 + 1, exp[i], 'r', i);
+    if(et[i]) svg += `<text x="${x0.toFixed(1)}" y="${H - 5}" text-anchor="middle" font-size="10.5" font-family="DM Sans, sans-serif" fill="${i === A - 1 ? 'var(--text)' : 'var(--muted)'}" font-weight="${i === A - 1 ? 600 : 400}" opacity="${activo ? 1 : .45}">${et[i]}</text>`;
+    svg += `</g>`;
   }
-  // Lo que ahorraste cada mes (entró menos salió)
-  const P = net1.map((v,m)=>[cx(m), y(v)]);
-  if(P.length >= 2){ let lg = 0; for(let i = 1; i < P.length; i++) lg += Math.hypot(P[i][0] - P[i-1][0], P[i][1] - P[i-1][1]);
-    svg += `<path class="mc-neta" style="--lg:${Math.ceil(lg)}" d="${P.map((p,i)=>(i ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--gold2)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".9" pointer-events="none"/>`; }
-  P.forEach(p=> svg += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="var(--card)" stroke="var(--gold2)" stroke-width="1.6" pointer-events="none"/>`);
+  const P = net1.map((v, i)=>[cx(i), y(v)]);
+  if(P.length >= 2){ let lg = 0; for(let k = 1; k < P.length; k++) lg += Math.hypot(P[k][0] - P[k-1][0], P[k][1] - P[k-1][1]);
+    svg += `<path class="mc-neta" style="--lg:${Math.ceil(lg)}" d="${P.map((q, k)=>(k ? 'L' : 'M') + q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ')}" fill="none" stroke="var(--gold2)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" opacity=".9" pointer-events="none"/>`; }
+  P.forEach(q=> svg += `<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.6" fill="var(--card)" stroke="var(--gold2)" stroke-width="1.6" pointer-events="none"/>`);
   const conCursor = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lo que entró y salió cada mes" onmousemove="mcTip(event,'es')">${svg}</svg><div class="mc-tip" id="mc-tip-es">${conCursor ? 'Pasa el cursor por un mes para ver sus números · haz clic para ver la otra gráfica' : 'Toca para ver la otra gráfica'}</div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Lo que entró y salió cada mes" onmousemove="mcTip(event,'${id}')" onclick="mcTip(event,'${id}')">${svg}</svg><div class="mc-tip" id="mc-tip-${id}">${conCursor ? 'Pasa el cursor por un mes para ver sus números' + (id === 'es' ? ' · haz clic para ver la otra gráfica' : '') : (id === 'es' ? 'Toca para ver la otra gráfica' : 'Toca un mes para ver sus números')}</div>`;
 }
-let _mcGirada = false;   // false = Tu capital · true = Entró y salió
-function mcGirar(){ _mcGirada = !_mcGirada; const f = document.querySelector('#mini-chart .mc-flip'); if(f) f.classList.toggle('girada', _mcGirada); }
+// Título y número (o leyenda) de cada gráfica
+function _mcCabeza(tipo, S){
+  const pts = S.pts.slice(0, S.A), u = pts[pts.length - 1];
+  if(tipo === 'cap'){ const cap = u ? u.end : 0;
+    return `<div class="mc-top"><span class="mc-t">Tu capital · ${S.nombre}</span><span class="mc-v mc-num" data-v="${cap}" style="color:${cap >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtSigned(cap)}</span></div>`; }
+  const tInc = pts.reduce((a,p)=>a + p.inc, 0), tExp = pts.reduce((a,p)=>a + p.exp, 0);
+  const tAho = tInc > 0 ? Math.round((tInc - tExp) / tInc * 100) : null;
+  return `<div class="mc-top"><span class="mc-t">Entró y salió · ${S.nombre}</span><span class="mc-ley"><span><i style="background:var(--green)"></i>Entró <b>$${_grK(tInc)}</b></span><span><i style="background:var(--red)"></i>Salió <b>$${_grK(tExp)}</b></span><span><i class="ln" style="background:var(--gold2)"></i>Ahorro${tAho !== null ? ` <b>${tAho}%</b>` : ''}</span></span></div>`;
+}
+function _mcRangosHTML(){ return `<div class="mc-rangos" role="group" aria-label="Periodo">${MC_RANGOS.map(([k,l])=>`<button type="button" class="${k === _mcRango ? 'on' : ''}" onclick="mcRango('${k}')">${l}</button>`).join('')}</div>`; }
+function mcRango(k){ _mcRango = k; try { localStorage.setItem('jb_mc_rango', k); } catch(e){} _mcAnimar = true; renderMiniChart(); if(_mcgTipo && _mcgTipo !== 'calor') _mcgPintar(true); }
+// El número sube contando hasta tu capital
+function _mcContar(n){
+  if(!n) return; const fin = parseFloat(n.dataset.v) || 0;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const t0 = performance.now(), dur = 1100;
+  const paso = t => { if(!n.isConnected) return; const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); n.textContent = fmtSigned(k < 1 ? fin * e : fin); if(k < 1) requestAnimationFrame(paso); };
+  requestAnimationFrame(paso);
+}
+var _mcGirada = false;   // false = Tu capital · true = Entró y salió
+function mcGirar(){ _mcGirada = !_mcGirada; const f = document.querySelector('#mini-chart .mc-flip'); if(!f) return; f.classList.toggle('girada', _mcGirada);
+  if(!_mcGirada){ f.classList.remove('mc-anim'); void f.offsetWidth; f.classList.add('mc-anim'); _mcContar(f.querySelector('.mc-cara .mc-num')); } }
 function mcTip(ev, id){ const el = ev.target.closest('[data-tip]'), box = document.getElementById('mc-tip-' + id); if(box && el) box.innerHTML = el.getAttribute('data-tip'); }
 function renderMiniChart(){
   const el = document.getElementById('mini-chart'); if(!el) return;
-  const yr = (typeof _curDataYear === 'function') ? _curDataYear() : CURRENT_YEAR;
-  const hasta = (yr === new Date().getFullYear()) ? new Date().getMonth() : 11;
-  const T = _grTotales(data);
-  if(!T.some((t,i)=> i <= hasta && (t.inc || t.exp))){ el.innerHTML = ''; return; }
+  if(!Object.values(_grFuentes()).some(_grTieneDatos)){ el.innerHTML = ''; return; }
   // Si está escondida (fuera del inicio) no se dibuja: se dibuja al volver, con su ancho real
   if(!el.clientWidth){ el.dataset.w = '0'; if(!el.innerHTML){ el.classList.add('mc-volteable'); el.innerHTML = '<div class="mc-espera"></div>'; } return; }
   el.dataset.w = String(el.clientWidth);
+  const S = _mcSerie(_mcRango);
   const W = Math.max(260, Math.round(el.clientWidth - 34)), H = _altoG(112);
-  const cap = T.map(t=>t.end), inc = T.map(t=>t.inc), exp = T.map(t=>t.exp);
-  const capCol = cap[hasta] >= T[0].start ? 'var(--green)' : 'var(--red)';
-  const g1 = _mcLinea('cap', W, H, [{ v:cap, c:capCol, area:true }], hasta, m=>`${MONTHS[m]}: capital al cierre <b>${fmtSigned(cap[m])}</b>${m > 0 ? ` · ${cap[m] - cap[m-1] >= 0 ? '▲' : '▼'} ${fmt(Math.abs(cap[m] - cap[m-1]))}` : ''}`, false);
-  const g2 = _mcFlujo(W, H, inc, exp, hasta, yr);
-  const tInc = inc.slice(0, hasta + 1).reduce((a,v)=>a + v, 0), tExp = exp.slice(0, hasta + 1).reduce((a,v)=>a + v, 0);
-  const tAho = tInc > 0 ? Math.round((tInc - tExp) / tInc * 100) : null;
+  const g1 = _mcCapital('cap', W, H, S), g2 = _mcFlujo('es', W, H, S);
+  const anim = _mcAnimar; _mcAnimar = false;
   el.classList.add('mc-volteable');
-  el.innerHTML = `<div class="mc-flip${_mcGirada ? ' girada' : ''}" onclick="mcGirar()" title="Toca para ver la otra gráfica"><div class="tb-in">
-    <div class="mc-cara mc-una"><span class="tb-giro">↻</span><div class="mc-top"><span class="mc-t">Tu capital · ${yr}</span><span class="mc-v" style="color:${cap[hasta] >= 0 ? 'var(--green)' : 'var(--red)'}">${fmtSigned(cap[hasta])}</span></div>${g1}</div>
-    <div class="mc-cara mc-atras mc-una"><span class="tb-giro">↻</span><div class="mc-top"><span class="mc-t">Entró y salió · ${yr}</span><span class="mc-ley"><span><i style="background:var(--green)"></i>Entró <b>$${_grK(tInc)}</b></span><span><i style="background:var(--red)"></i>Salió <b>$${_grK(tExp)}</b></span><span><i class="ln" style="background:var(--gold2)"></i>Ahorro${tAho !== null ? ` <b>${tAho}%</b>` : ''}</span></span></div>${g2}</div>
+  el.innerHTML = `<div class="mc-barra">${_mcRangosHTML()}<button type="button" class="mc-grande-btn" onclick="mcGrande()" title="Ver en grande">⤢<span> Ver en grande</span></button></div>
+  <div class="mc-flip${_mcGirada ? ' girada' : ''}${anim ? ' mc-anim' : ''}" onclick="mcGirar()" title="Toca para ver la otra gráfica"><div class="tb-in">
+    <div class="mc-cara mc-una"><span class="tb-giro">↻</span>${_mcCabeza('cap', S)}${g1}</div>
+    <div class="mc-cara mc-atras mc-una"><span class="tb-giro">↻</span>${_mcCabeza('es', S)}${g2}</div>
   </div></div>`;
+  if(anim && !_mcGirada) _mcContar(el.querySelector('.mc-cara .mc-num'));
 }
+// ═══ Ver en grande: las gráficas del inicio y el mapa de calor a pantalla completa ═══
+var _mcgTipo = null;   // 'cap' · 'es' · 'calor'
+var _grCalorTam = null; // tamaño del mapa de calor cuando se ve en grande
+function mcGrande(){ _mcgAbrir(_mcGirada ? 'es' : 'cap'); }
+function grCalorGrande(){ _mcgAbrir('calor'); }
+function _mcgAbrir(tipo){
+  let o = document.getElementById('mc-grande');
+  if(!o){ o = document.createElement('div'); o.id = 'mc-grande'; o.className = 'mcg'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    o.addEventListener('click', e=>{ if(e.target === o) mcgCerrar(); }); document.body.appendChild(o); }
+  _mcgTipo = tipo; o.hidden = false; document.documentElement.classList.add('mcg-abierto');
+  _mcgPintar(true);
+}
+function mcgCerrar(){ const o = document.getElementById('mc-grande'); if(o){ o.hidden = true; o.innerHTML = ''; } _mcgTipo = null; document.documentElement.classList.remove('mcg-abierto'); }
+function mcgVer(t){ _mcgTipo = t; _mcgPintar(true); }
+function mcgTip(ev){ const el = ev.target.closest('[data-tip]'), box = document.getElementById('mcg-tip'); if(box && el) box.innerHTML = el.getAttribute('data-tip'); }
+function _mcgPintar(anim){
+  const o = document.getElementById('mc-grande'); if(!o || !_mcgTipo) return;
+  const calor = _mcgTipo === 'calor';
+  o.classList.remove('mc-anim');
+  o.innerHTML = `<div class="mcg-in">
+    <div class="mcg-top">
+      ${calor ? `<div></div>` : `<div class="mc-rangos">${[['cap','Tu capital'], ['es','Entró y salió']].map(([k,l])=>`<button type="button" class="${k === _mcgTipo ? 'on' : ''}" onclick="mcgVer('${k}')">${l}</button>`).join('')}</div>${_mcRangosHTML()}`}
+      <button type="button" class="mcg-x" onclick="mcgCerrar()" aria-label="Cerrar" title="Cerrar (Esc)">✕</button>
+    </div>
+    <div class="mcg-cab"></div>
+    <div class="mcg-graf"></div>
+  </div>`;
+  const cab = o.querySelector('.mcg-cab'), g = o.querySelector('.mcg-graf');
+  if(calor){
+    const C = _grCtx(); let r = _grCalor(C);
+    if(!r.svg){ cab.innerHTML = `<div class="mcg-t">Mapa de calor</div>`; g.innerHTML = `<div class="gr-empty">${r.dice}</div>`; return; }
+    cab.innerHTML = `<div class="mcg-t">${r.titulo}</div><div class="mcg-s">${r.sub || ''}</div>${r.pre || ''}`;
+    const W = Math.max(300, g.clientWidth), H = Math.max(240, g.clientHeight - 62);
+    _grCalorTam = { W, H }; try { r = _grCalor(C); } finally { _grCalorTam = null; }
+    g.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(r.titulo)}" onmousemove="mcgTip(event)" onclick="mcgTip(event)">${r.svg}</svg><div class="gr-tip" id="mcg-tip"></div>
+      ${r.leyenda && r.leyenda.length ? `<div class="gr-legend">${r.leyenda.map(([c,l])=>`<span><i style="background:${c}"></i>${l}</span>`).join('')}</div>` : ''}`;
+    return;
+  }
+  const S = _mcSerie(_mcRango);
+  cab.innerHTML = _mcCabeza(_mcgTipo, S);
+  const W = Math.max(300, g.clientWidth), H = Math.max(200, g.clientHeight - 30);
+  g.innerHTML = _mcgTipo === 'cap' ? _mcCapital('gcap', W, H, S) : _mcFlujo('ges', W, H, S);
+  if(anim){ void o.offsetWidth; o.classList.add('mc-anim'); if(_mcgTipo === 'cap') _mcContar(cab.querySelector('.mc-num')); }
+}
+document.addEventListener('keydown', e=>{ if(e.key === 'Escape' && _mcgTipo) mcgCerrar(); });
+(function(){ let t = null; window.addEventListener('resize', ()=>{ if(!_mcgTipo) return; clearTimeout(t); t = setTimeout(()=>{ if(_mcgTipo) _mcgPintar(false); }, 200); }); })();
 (function(){
   const orig = window.renderYear;
   if(typeof orig !== 'function') return;
@@ -9486,7 +9635,7 @@ function _grSemana(C){
 // cuánto gastaste ese mes y el color si subió (rojo) o bajó (verde) contra el
 // mes anterior. Solo lee tus datos.
 let _grCalorMes = null;
-function grSetCalorMes(m){ _grCalorMes = m; renderGraficas(); }
+function grSetCalorMes(m){ _grCalorMes = m; renderGraficas(); if(_mcgTipo === 'calor') _mcgPintar(false); }
 function _squarify(items, X, Y, W, H){
   const out = []; let row = [], rect = { x:X, y:Y, w:W, h:H }; const rest = items.slice();
   const peor = (r, lado) => { const s = r.reduce((a,b)=>a+b.a,0), mx = Math.max(...r.map(i=>i.a)), mn = Math.min(...r.map(i=>i.a)); return Math.max(lado*lado*mx/(s*s), (s*s)/(lado*lado*mn)); };
@@ -9527,7 +9676,7 @@ function _grCalor(C){
   const P = prevSrc ? sumar(prevSrc, prevM) : {};
   const hayPrev = Object.keys(P).length > 0;
   const tot = Object.values(A).reduce((a,b)=>a+b,0), totP = Object.values(P).reduce((a,b)=>a+b,0);
-  const W = _grW, H = Math.round(Math.max(260, Math.min(460, W*0.62)));
+  const W = _grCalorTam ? _grCalorTam.W : _grW, H = _grCalorTam ? _grCalorTam.H : Math.round(Math.max(260, Math.min(460, W*0.62)));
   const items = Object.entries(A).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]).map(([k,v])=>{
     const p = P[k] || 0, cambio = (hayPrev && p > 0) ? (v-p)/p*100 : null;
     return { k, v, p, cambio, a: v/tot*W*H, nom: _grCatNombre(k) }; });
@@ -9581,7 +9730,7 @@ function renderGraficas(){
       ${C.hayPrev ? `<button class="gr-cmp${_grComp?' on':''}" onclick="grToggleComp()">⇄ ${_grComp ? `Comparando con ${C.py}` : `Comparar con ${C.py}`}</button>` : ''}
     </div>
     <div class="gr-chips">${GR_TIPOS.map(([k,l])=>`<button class="gr-chip${k===_grTipo?' on':''}" onclick="grSetTipo('${k}')">${l}</button>`).join('')}</div>
-    <div class="gr-card"><h3>${g.titulo}</h3><div class="sub">${g.sub||''}</div>
+    <div class="gr-card"><h3>${g.titulo}${_grTipo === 'calor' && g.svg ? `<button type="button" class="mcg-btn" style="float:right;margin-top:-5px" onclick="grCalorGrande()">⤢ Ver en grande</button>` : ''}</h3><div class="sub">${g.sub||''}</div>
       ${g.kpis && g.svg ? `<div class="gr-kpis">${g.kpis.map(([l,v,sb,c])=>`<div class="gr-kpi"><div class="l">${l}</div><div class="v" style="color:${c}">${v}</div><div class="s">${sb||'&nbsp;'}</div></div>`).join('')}</div>` : ''}
       ${g.pre || ''}
       ${g.svg ? `<svg class="gr-svg" viewBox="0 0 ${_grW} ${alto}" role="img" aria-label="${esc(g.titulo)}" onclick="grTip(event)">${g.svg}</svg>` : `<div class="gr-empty">${g.dice}</div>`}
