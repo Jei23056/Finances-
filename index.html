@@ -1705,6 +1705,7 @@ html.mcg-abierto, html.mcg-abierto body { overflow:hidden; }
 .yb5 .ycard{ --g:rgba(111,168,230,.2); } .yb5 .ycard.inc{ --g:rgba(48,204,90,.2); } .yb5 .ycard.exp{ --g:rgba(246,53,56,.2); } .yb5 .ycard.net{ --g:rgba(227,176,79,.2); } .yb5 .ycard.sav{ --g:rgba(111,168,230,.2); }
 .yb5 .ycard::after{ content:''; top:0; left:0; right:0; bottom:0; width:auto; height:auto; border-radius:inherit; filter:none; opacity:1; background:radial-gradient(circle at 100% 100%, var(--g) 0, transparent 140px) !important; pointer-events:none; z-index:0; }
 .yb5 .ycard.usd-mode::after{ opacity:1; }
+.yb5 .ycard::before{ content:none; animation:none; }
 .yb5 .yc5-ico{ width:48px; height:48px; border-radius:15px; display:grid; place-items:center; font-size:22px; line-height:1; font-weight:700; color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); }
 .yb5 .yc5-txt{ min-width:0; }
 .yb5 .ycard-lbl{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; margin-bottom:4px; white-space:nowrap; }
