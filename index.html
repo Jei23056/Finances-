@@ -1698,6 +1698,25 @@ button.sa-chg:hover { filter:brightness(1.2); }
 html.mcg-abierto, html.mcg-abierto body { overflow:hidden; }
 @media (min-width:700px){ .mcg-graf svg[aria-label^="Tu capital"] text, .mcg-graf svg[aria-label^="Lo que entró"] text { font-size:12.5px; } }
 .mcg-graf .mc-cap-l { stroke-width:3.2; }
+
+/* ═══ Tarjetas del resumen · estilo 5: icono + brillo de color (solo aspecto) ═══ */
+.yb5 .ycard{ --c:var(--blue); display:grid; grid-template-columns:auto minmax(0,1fr); gap:14px; align-items:center; padding:18px; }
+.yb5 .ycard.inc{ --c:#30cc5a; } .yb5 .ycard.exp{ --c:#f63538; } .yb5 .ycard.net{ --c:#e3b04f; } .yb5 .ycard.sav{ --c:#6fa8e6; }
+.yb5 .ycard::after{ content:''; top:auto; left:auto; right:-40%; bottom:-60%; width:160px; height:160px; border-radius:50%; filter:blur(40px); opacity:.25; background:var(--c) !important; pointer-events:none; z-index:0; }
+.yb5 .ycard.usd-mode::after{ opacity:.25; }
+.yb5 .yc5-ico{ width:48px; height:48px; border-radius:15px; display:grid; place-items:center; font-size:22px; line-height:1; font-weight:700; color:var(--c); background:color-mix(in srgb, var(--c) 14%, transparent); }
+.yb5 .yc5-txt{ min-width:0; }
+.yb5 .ycard-lbl{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 7px; margin-bottom:4px; white-space:nowrap; }
+.yb5 .ycard-cur{ margin:0; flex-shrink:0; }
+.yb5 .ycard-val{ font-size:23px; margin:4px 0 3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.yb5 .ycard-hint{ font-size:11.5px; margin-top:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.yb5 .yc5-sub{ color:var(--muted); }
+.yb5 .yc5-sub:empty{ display:none; }
+@media (max-width:1100px) and (min-width:701px){ .yb5 .yc5-ico{ width:40px; height:40px; border-radius:13px; font-size:19px; } .yb5 .ycard{ gap:11px; padding:16px; } .yb5 .ycard-val{ font-size:20px; } }
+@media (max-width:960px) and (min-width:701px){ .yb5 .ycard{ grid-template-columns:minmax(0,1fr); gap:10px; } .yb5 .ycard-lbl{ letter-spacing:.06em; } }
+@media (max-width:960px){ .yb5 .yc5-txt{ position:static; } .yb5 .yc5-txt > *{ position:relative; z-index:2; } .yb5 .yc5-txt > .ycard-lbl{ position:static; } .yb5 .ycard-cur{ position:absolute; z-index:3; top:var(--yc5-pt,16px); right:var(--yc5-pt,16px); margin-top:9px; } }
+@media (max-width:700px){ .yb5 .ycard{ grid-template-columns:minmax(0,1fr); gap:10px; padding:15px; --yc5-pt:15px; } .yb5 .yc5-ico{ width:40px; height:40px; border-radius:13px; font-size:19px; } .yb5 .ycard-val{ font-size:18px; } .yb5 .ycard-lbl{ letter-spacing:.06em; } }
+@media (max-width:380px){ .yb5 .ycard{ padding:13px; --yc5-pt:13px; } .yb5 .ycard-val{ font-size:15px; } .yb5 .ycard-lbl{ font-size:9.5px !important; letter-spacing:.03em !important; } }
 </style>
 </head>
 <body>
@@ -1811,11 +1830,11 @@ html.mcg-abierto, html.mcg-abierto body { overflow:hidden; }
   <button onclick="exitYearViewer()" style="flex-shrink:0;padding:9px 16px;background:var(--gold);border:none;border-radius:var(--rs);color:var(--bg);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;transition:opacity .15s" onmouseover="this.style.opacity='.88'" onmouseout="this.style.opacity='1'">← Volver al año presente</button>
 </div>
 
-<div class="year-bar">
-  <div class="ycard inc clickable" id="ycard-inc" onclick="toggleCurrency('inc')"><div class="ycard-lbl">Total ingresos</div><span class="ycard-cur" id="cur-inc">DOP</span><div class="ycard-val" id="y-inc">$0.00</div></div>
-  <div class="ycard exp clickable" id="ycard-exp" onclick="toggleCurrency('exp')"><div class="ycard-lbl">Total gastos</div><span class="ycard-cur" id="cur-exp">DOP</span><div class="ycard-val" id="y-exp">$0.00</div></div>
-  <div class="ycard net clickable" onclick="openAhorroPanel()"><div class="ycard-lbl">% Ahorrado</div><div class="ycard-val" id="y-net">—</div><div class="ycard-hint" id="y-net-hint">mes actual</div></div>
-  <div class="ycard sav clickable" id="ycard-cap" onclick="toggleCurrency('cap')"><div class="ycard-lbl">Capital actual</div><span class="ycard-cur" id="cur-cap">DOP</span><div class="ycard-val" id="y-cap">$0.00</div></div>
+<div class="year-bar yb5">
+  <div class="ycard inc clickable" id="ycard-inc" onclick="toggleCurrency('inc')"><div class="yc5-ico" aria-hidden="true">↓</div><div class="yc5-txt"><div class="ycard-lbl">Total ingresos<span class="ycard-cur" id="cur-inc">DOP</span></div><div class="ycard-val" id="y-inc">$0.00</div><div class="ycard-hint yc5-sub" id="y-inc-sub"></div></div></div>
+  <div class="ycard exp clickable" id="ycard-exp" onclick="toggleCurrency('exp')"><div class="yc5-ico" aria-hidden="true">↑</div><div class="yc5-txt"><div class="ycard-lbl">Total gastos<span class="ycard-cur" id="cur-exp">DOP</span></div><div class="ycard-val" id="y-exp">$0.00</div><div class="ycard-hint yc5-sub" id="y-exp-sub"></div></div></div>
+  <div class="ycard net clickable" onclick="openAhorroPanel()"><div class="yc5-ico" aria-hidden="true">🐷</div><div class="yc5-txt"><div class="ycard-lbl">% Ahorrado</div><div class="ycard-val" id="y-net">—</div><div class="ycard-hint" id="y-net-hint">mes actual</div></div></div>
+  <div class="ycard sav clickable" id="ycard-cap" onclick="toggleCurrency('cap')"><div class="yc5-ico" aria-hidden="true">🏦</div><div class="yc5-txt"><div class="ycard-lbl">Capital actual<span class="ycard-cur" id="cur-cap">DOP</span></div><div class="ycard-val" id="y-cap">$0.00</div><div class="ycard-hint yc5-sub" id="y-cap-sub"></div></div></div>
 </div>
 
 <div class="mini-chart" id="mini-chart"></div>
@@ -11381,6 +11400,25 @@ _fondoAplicar();
     fns.forEach(([id, fn])=>{ if(abierta(id) && typeof window[fn] === 'function'){ try { window[fn](); } catch(e){} } });
     const mc = document.getElementById('mini-chart'); if(mc && mc.offsetParent !== null){ try { renderMiniChart(); } catch(e){} }
   }, 250); });
+})();
+
+// Tarjetas del resumen · estilo 5: líneas pequeñas debajo del monto (solo dibujan)
+(function(){
+  function subs(){
+    try{
+      const yr=(typeof _curDataYear==='function')?_curDataYear():CURRENT_YEAR;
+      const a=document.getElementById('y-inc-sub'), b=document.getElementById('y-exp-sub'), c=document.getElementById('y-cap-sub');
+      if(a) a.textContent='en '+yr; if(b) b.textContent='en '+yr;
+      if(!c) return;
+      const t=(typeof yearTotals==='function')?yearTotals():null;
+      if(!t || !(typeof usdRate==='number' && usdRate>0)){ c.textContent=''; return; }
+      const cap=(typeof tarjetasDebito!=='undefined' && tarjetasDebito && tarjetasDebito.length && typeof debitoCapitalTotal==='function')?debitoCapitalTotal():t.yCap;
+      c.textContent = (typeof _curMode!=='undefined' && _curMode.cap) ? '≈ '+fmtSigned(cap) : '≈ '+(cap<0?'-':'')+_fmtUsd(cap/usdRate);
+    }catch(e){}
+  }
+  if(typeof renderYear==='function'){ const o=window.renderYear; window.renderYear=function(){ const r=o.apply(this,arguments); subs(); return r; }; }
+  if(typeof applyCurrencyModes==='function'){ const o2=window.applyCurrencyModes; window.applyCurrencyModes=function(){ const r=o2.apply(this,arguments); subs(); return r; }; }
+  subs();
 })();
 </script>
 </body>
